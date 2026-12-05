@@ -48,11 +48,6 @@ jobs:
           SHA=$(git rev-parse --short HEAD)
           echo "GIT_SHA=${SHA}" >> "$GITHUB_ENV"
 
-          docker pull --platform linux/amd64 postgres:16.4-alpine
-          docker pull --platform linux/amd64 redis:7.4-alpine
-          kind load docker-image postgres:16.4-alpine --name idea-k8s
-          kind load docker-image redis:7.4-alpine --name idea-k8s
-
           for spec in \
             verdict-engine:services/verdict_engine/Dockerfile \
             profile-cache:services/profile_cache/Dockerfile \
@@ -64,9 +59,12 @@ jobs:
           do
             name="${spec%%:*}"
             df="${spec#*:}"
-            docker buildx build --provenance=false --load -f "$df" -t "idea-${name}:${SHA}" .
-            kind load docker-image "idea-${name}:${SHA}" --name idea-k8s
+            tar_file="/tmp/idea-${name}.tar"
+            docker buildx build --provenance=false --sbom=false -f "$df" --output "type=docker,name=docker.io/library/idea-${name}:${SHA},dest=${tar_file}" .
+            docker exec -i idea-k8s-control-plane ctr --namespace=k8s.io images import - < "${tar_file}"
+            rm -f "${tar_file}"
           done
+          docker exec idea-k8s-control-plane crictl images | grep idea-
 
       - name: Deploy namespace, secrets, configmaps, statefulsets, and network policies
         run: |
