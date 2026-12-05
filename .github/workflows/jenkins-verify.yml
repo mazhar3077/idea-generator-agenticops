@@ -82,7 +82,7 @@ jobs:
         run: |
           set -euo pipefail
           export JENKINS_HOME=/tmp/jenkins_home
-          nohup java -Djenkins.install.runSetupWizard=false -jar /tmp/jenkins_bin/jenkins.war --httpPort=8080 > /tmp/jenkins-evidence/jenkins_server.log 2>&1 &
+          nohup java -Djenkins.install.runSetupWizard=false -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true -jar /tmp/jenkins_bin/jenkins.war --httpPort=8080 > /tmp/jenkins-evidence/jenkins_server.log 2>&1 &
 
           for i in $(seq 1 45); do
             if curl -sf http://127.0.0.1:8080/api/json >/dev/null 2>&1; then
@@ -97,12 +97,15 @@ jobs:
             local build_num="$1"
             local min_agree="$2"
             local expected_result="$3"
+            local log_name="$4"
             curl -sf -X POST "http://127.0.0.1:8080/job/idea-validator/buildWithParameters?BUILD_SCOPE=core&DEPLOY_TARGET=compose-smoke&PUSH_DRY_RUN=1&EVAL_MIN_AGREEMENT=${min_agree}"
             for i in $(seq 1 120); do
               sleep 4
               status_json=$(curl -sf "http://127.0.0.1:8080/job/idea-validator/${build_num}/api/json" || true)
               if echo "$status_json" | grep -q '"building":false'; then
+                curl -sf "http://127.0.0.1:8080/job/idea-validator/${build_num}/consoleText" > "/tmp/jenkins-evidence/${log_name}"
                 echo "Build #${build_num} finished:"
+                cat "/tmp/jenkins-evidence/${log_name}" | tail -n 30
                 echo "$status_json" | python3 -c "import sys,json; d=json.load(sys.stdin); print('result=', d['result'], 'duration_ms=', d['duration']); assert d['result'] == '${expected_result}'"
                 break
               fi
@@ -110,12 +113,10 @@ jobs:
           }
 
           echo "=== Executing Real Jenkinsfile Build #1 (Green path) ==="
-          run_build 1 0.70 SUCCESS
-          curl -sf "http://127.0.0.1:8080/job/idea-validator/1/consoleText" > /tmp/jenkins-evidence/jenkins_build1_green_console.log
+          run_build 1 0.70 SUCCESS jenkins_build1_green_console.log
 
           echo "=== Executing Real Jenkinsfile Build #2 (Failing eval gate) ==="
-          run_build 2 0.99 FAILURE
-          curl -sf "http://127.0.0.1:8080/job/idea-validator/2/consoleText" > /tmp/jenkins-evidence/jenkins_build2_fail_console.log
+          run_build 2 0.99 FAILURE jenkins_build2_fail_console.log
           grep -q "Pipeline failed, nothing promoted" /tmp/jenkins-evidence/jenkins_build2_fail_console.log
 
           echo "=== Capturing Real Jenkins Stage View & Console Screenshots ==="
