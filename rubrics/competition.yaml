@@ -1,0 +1,12 @@
+dimension: competition
+version: 1
+scale: 0-5
+anchors:
+  5: "No direct competitors targeting this workflow; open niche."
+  4: "Only indirect workarounds or legacy tools with poor UX."
+  3: "A few direct competitors exist, but none dominate the target segment."
+  2: "Several funded or established competitors serve the segment."
+  1: "Crowded market with strong incumbents and high switching costs."
+  0: "Saturated commodity space with identical free alternatives."
+features: [direct_competitors, funded_competitors, open_source_clones]
+output_schema: [score, confidence, evidence_ids, reason]

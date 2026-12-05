@@ -1,0 +1,12 @@
+dimension: feasibility
+version: 1
+scale: 0-5
+anchors:
+  5: "Effort fits student hours with >30% margin; skills and compute tier match cleanly."
+  4: "Effort fits available hours with comfortable margin and minor skill ramp-up."
+  3: "Effort fits available hours closely; manageable stack complexity."
+  2: "Tight schedule or missing key skills/GPU resources."
+  1: "Effort exceeds available capacity or requires unavailable infrastructure."
+  0: "Impossible within student hours, skills, and compute constraints."
+features: [estimated_effort_hours, available_hours, skill_overlap_ratio, compute_match]
+output_schema: [score, confidence, evidence_ids, reason]

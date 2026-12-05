@@ -1,0 +1,18 @@
+dimension: demand_pain
+version: 1
+scale: 0-5
+anchors:
+  5: "Five or more independent sources on 2+ platforms show the same recurring problem with recent growth."
+  4: "Four or more independent sources on 2+ platforms show clear, frequent pain."
+  3: "Two or three independent sources show the problem, moderate signal or flat trend."
+  2: "Two weak or narrow mentions with limited evidence of urgency."
+  1: "A single weak or old mention."
+  0: "No evidence of the problem."
+features: [n_sources, n_platforms, complaint_count, trend_growth]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "Developer invoice CLI with 6 HN/GitHub complaint threads across 2 platforms."
+    expected:
+      score: 4.5
+      confidence: 0.85
+      evidence_ids: ["card_demo1#c0"]

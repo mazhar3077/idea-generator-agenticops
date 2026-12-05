@@ -1,0 +1,7 @@
+config_version: "b1"
+max_tokens_per_run: 40000
+max_pages_per_run: 25
+max_steps_per_run: 30
+max_cost_usd_per_run: 0.25
+require_approval_above_cost_usd: 0.10
+require_approval_above_pages: 10

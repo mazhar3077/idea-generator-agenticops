@@ -1,0 +1,12 @@
+dimension: differentiation
+version: 1
+scale: 0-5
+anchors:
+  5: "Clear, evidence-backed gap that existing products demonstrably fail to address."
+  4: "Strong workflow or domain specialization solving documented user complaints."
+  3: "Meaningful differentiator versus existing tools (>= 3.0 passes duplicate gate)."
+  2: "Minor UX or pricing tweak on an existing product."
+  1: "Nearly identical feature set to an existing product."
+  0: "Exact clone with no documented differentiation."
+features: [gap_count, missing_feature_mentions, same_user_clone_flag]
+output_schema: [score, confidence, evidence_ids, reason]

@@ -1,0 +1,12 @@
+dimension: risk
+version: 1
+scale: 0-5
+anchors:
+  5: "No legal, privacy, safety, or single-platform API dependency concerns."
+  4: "Minor technical or adoption risk; easily mitigated."
+  3: "Moderate dependency on third-party APIs or standard compliance."
+  2: "Significant platform policy, scraping, or PII/GDPR exposure."
+  1: "Severe regulatory, safety, or ToS violation risk."
+  0: "Hard legal or safety blocker."
+features: [legal_blocker, privacy_pii_flag, platform_dependency_count]
+output_schema: [score, confidence, evidence_ids, reason]

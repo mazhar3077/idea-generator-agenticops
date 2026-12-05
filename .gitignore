@@ -25,6 +25,8 @@ npm-debug.log*
 .env.*.local
 *.pem
 *.key
+*.db
+*.sqlite*
 
 # Large model weights & raw datasets (use releases/volumes, never commit)
 *.gguf

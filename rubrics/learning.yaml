@@ -1,0 +1,12 @@
+dimension: learning
+version: 1
+scale: 0-5
+anchors:
+  5: "Directly teaches target skills in student profile and produces strong portfolio/CV proof."
+  4: "High portfolio value and meaningful practice in relevant engineering concepts."
+  3: "Moderate learning value; reinforces existing skills."
+  2: "Mostly repetitive CRUD with limited new skill acquisition."
+  1: "Minimal learning or CV value for student's goal."
+  0: "No educational or portfolio benefit."
+features: [new_skills_count, goal_alignment, architecture_depth]
+output_schema: [score, confidence, evidence_ids, reason]
