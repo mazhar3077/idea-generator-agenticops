@@ -1,0 +1,22 @@
+{"id": "q01", "query": "no-code end-to-end testing for CI/CD pipeline", "relevant_card_ids": ["card_yc_395"]}
+{"id": "q02", "query": "observability platform to control log data", "relevant_card_ids": ["card_yc_749", "card_yc_29641"]}
+{"id": "q03", "query": "developer-friendly search API for modern teams", "relevant_card_ids": ["card_yc_636", "card_yc_44"]}
+{"id": "q04", "query": "prevent Kubernetes misconfigurations before production", "relevant_card_ids": ["card_yc_13053", "card_yc_12032", "card_yc_28192"]}
+{"id": "q05", "query": "bookkeeping app for sole traders and invoicing", "relevant_card_ids": ["card_hn_48527480", "card_hn_44565783"]}
+{"id": "q06", "query": "automated infrastructure compliance and SOC2", "relevant_card_ids": ["card_yc_26900", "card_yc_1781"]}
+{"id": "q07", "query": "AI agent OAuth permissions security hole", "relevant_card_ids": ["card_hn_44205881", "card_hn_46470115", "card_hn_46867821"]}
+{"id": "q08", "query": "flashcards in terminal CLI for studying", "relevant_card_ids": ["card_gh_239930610"]}
+{"id": "q09", "query": "SQL editor for teams and query management", "relevant_card_ids": ["card_yc_12509", "card_yc_27950"]}
+{"id": "q10", "query": "independent benchmarks for picking AI tools and agents", "relevant_card_ids": ["card_yc_30033", "card_yc_30402", "card_hn_47117621"]}
+{"id": "q11", "query": "predict SaaS churn from Stripe billing signals", "relevant_card_ids": ["card_hn_47335442", "card_hn_45704171"]}
+{"id": "q12", "query": "visualize code bases clean and decoupled dependency tree", "relevant_card_ids": ["card_gh_576596218"]}
+{"id": "q13", "query": "macOS developer environment automated setup CLI", "relevant_card_ids": ["card_gh_47524979", "card_gh_38782303"]}
+{"id": "q14", "query": "open source marketplace for developer CLI tools", "relevant_card_ids": ["card_gh_243213207"]}
+{"id": "q15", "query": "GraphQL client for TypeScript React and devtools", "relevant_card_ids": ["card_gh_52630616", "card_gh_75882379"]}
+{"id": "q16", "query": "secrets and security infrastructure for developers and agents", "relevant_card_ids": ["card_yc_27664", "card_yc_25583"]}
+{"id": "q17", "query": "AI native QA testing platform bootstrapped growth", "relevant_card_ids": ["card_hn_43898735", "card_yc_395"]}
+{"id": "q18", "query": "modern math and computer science syllabus design", "relevant_card_ids": ["card_hn_30556820"]}
+{"id": "q19", "query": "ephemeral Kubernetes dev environments workflow", "relevant_card_ids": ["card_yc_12032", "card_gh_145153231"]}
+{"id": "q20", "query": "expose kibana prometheus telemetry logging to non-tech users", "relevant_card_ids": ["card_hn_45360537", "card_yc_29641"]}
+{"id": "q21", "query": "self-hosted MIT licensed work OS where agents are coworkers", "relevant_card_ids": ["card_hn_47863418"]}
+{"id": "q22", "query": "why SaaS providers do not send invoices per email", "relevant_card_ids": ["card_hn_44565783"]}

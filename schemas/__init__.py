@@ -38,6 +38,7 @@ from schemas.contracts import (
     VersionInfo,
     WhatIfApplyRequest,
     WhatIfSuggestion,
+    utc_now_iso,
 )
 
 __all__ = [
@@ -78,4 +79,5 @@ __all__ = [
     "VersionInfo",
     "WhatIfApplyRequest",
     "WhatIfSuggestion",
+    "utc_now_iso",
 ]

@@ -1,0 +1,26 @@
+{
+  "queries_evaluated": 22,
+  "kb_cards_indexed": 1735,
+  "modes": {
+    "vector_only": {
+      "recall_at_5": 0.9545,
+      "mrr": 0.822,
+      "ndcg_at_5": 0.7122
+    },
+    "bm25_only": {
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 0.7968
+    },
+    "hybrid_rrf": {
+      "recall_at_5": 0.9545,
+      "mrr": 0.8864,
+      "ndcg_at_5": 0.7797
+    },
+    "hybrid_rerank": {
+      "recall_at_5": 1.0,
+      "mrr": 0.9545,
+      "ndcg_at_5": 0.8164
+    }
+  }
+}

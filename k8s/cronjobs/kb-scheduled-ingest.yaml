@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: kb-scheduled-ingest
+  namespace: idea-validator
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: kb-ingest
+              image: idea-ingestion:sha-placeholder
+              env:
+                - name: QDRANT_URL
+                  value: http://qdrant:6333
+                - name: TOOL_LAYER_URL
+                  value: http://tool-layer:8000
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 512Mi
+                limits:
+                  cpu: 1000m
+                  memory: 1536Mi

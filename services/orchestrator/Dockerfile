@@ -9,10 +9,9 @@ WORKDIR /app
 COPY --from=build /install /usr/local
 COPY schemas/ ./schemas/
 COPY config/ ./config/
-COPY services/__init__.py ./services/__init__.py
-COPY services/profile_cache/ ./services/profile_cache/
-COPY services/verdict_engine/ ./services/verdict_engine/
-COPY services/orchestrator/ ./services/orchestrator/
+COPY rubrics/ ./rubrics/
+COPY prompts/ ./prompts/
+COPY services/ ./services/
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "services.orchestrator.src.main:app", "--host", "0.0.0.0", "--port", "8000"]

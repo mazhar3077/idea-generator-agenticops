@@ -28,6 +28,20 @@ spec:
           env:
             - name: VERDICT_ENGINE_URL
               value: http://verdict-engine:8000
+            - name: KNOWLEDGE_BASE_URL
+              value: http://knowledge-base:8000
+            - name: NICHE_ANALYST_URL
+              value: http://niche-analyst:8000
+            - name: IDEATION_URL
+              value: http://ideation:8000
+            - name: VALIDATORS_URL
+              value: http://validators:8000
+            - name: CRITIC_URL
+              value: http://critic:8000
+            - name: SCOUTS_URL
+              value: http://scouts:8000
+            - name: AGENTICOPS_URL
+              value: http://agenticops:8000
           readinessProbe:
             httpGet:
               path: /ready

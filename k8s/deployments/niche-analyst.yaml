@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: niche-analyst
+  namespace: idea-validator
+  labels:
+    app: niche-analyst
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: niche-analyst
+  template:
+    metadata:
+      labels:
+        app: niche-analyst
+    spec:
+      containers:
+        - name: niche-analyst
+          image: idea-niche-analyst:sha-placeholder
+          ports:
+            - containerPort: 8000
+          env:
+            - name: QDRANT_URL
+              value: http://qdrant:6333
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: niche-analyst
+  namespace: idea-validator
+spec:
+  selector:
+    app: niche-analyst
+  ports:
+    - port: 8000
+      targetPort: 8000
