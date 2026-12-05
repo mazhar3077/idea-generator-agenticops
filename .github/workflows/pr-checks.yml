@@ -1,0 +1,69 @@
+name: pr-checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  lint-type-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check schemas services tests jobs/migrations
+      - run: mypy schemas services/verdict_engine services/profile_cache services/orchestrator services/gateway
+      - run: pytest tests -q
+
+  ui-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci || npm install
+      - run: npm test
+      - run: npm run build
+
+  docker-and-scan:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: gateway
+            dockerfile: services/gateway/Dockerfile
+          - name: ui
+            dockerfile: services/ui/Dockerfile
+          - name: verdict-engine
+            dockerfile: services/verdict_engine/Dockerfile
+          - name: orchestrator
+            dockerfile: services/orchestrator/Dockerfile
+          - name: profile-cache
+            dockerfile: services/profile_cache/Dockerfile
+          - name: migrations
+            dockerfile: jobs/migrations/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f ${{ matrix.dockerfile }} -t idea-${{ matrix.name }}:${{ github.sha }} .
+      - uses: aquasecurity/trivy-action@0.24.0
+        with:
+          image-ref: idea-${{ matrix.name }}:${{ github.sha }}
+          exit-code: "1"
+          severity: "CRITICAL"
+          ignore-unfixed: true
+
+  k8s-manifest-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: yannh/kubeconform@v0.6.7
+        with:
+          files: k8s/
+          strict: true

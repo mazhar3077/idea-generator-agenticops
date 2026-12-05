@@ -1,0 +1,89 @@
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-idea_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-idea_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-idea_validator}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-idea_user}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  verdict-engine:
+    build:
+      context: .
+      dockerfile: services/verdict_engine/Dockerfile
+    ports:
+      - "8011:8000"
+
+  profile-cache:
+    build:
+      context: .
+      dockerfile: services/profile_cache/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea_user}:${POSTGRES_PASSWORD:-idea_dev_pass}@postgres:5432/${POSTGRES_DB:-idea_validator}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8002:8000"
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea_user}:${POSTGRES_PASSWORD:-idea_dev_pass}@postgres:5432/${POSTGRES_DB:-idea_validator}
+      REDIS_URL: redis://redis:6379/0
+      VERDICT_ENGINE_URL: http://verdict-engine:8000
+    depends_on:
+      - verdict-engine
+    ports:
+      - "8003:8000"
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea_user}:${POSTGRES_PASSWORD:-idea_dev_pass}@postgres:5432/${POSTGRES_DB:-idea_validator}
+      REDIS_URL: redis://redis:6379/0
+      VERDICT_ENGINE_URL: http://verdict-engine:8000
+      JWT_SECRET: ${JWT_SECRET:-dev-compose-secret-change-in-prod}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      verdict-engine:
+        condition: service_started
+    ports:
+      - "8000:8000"
+
+  ui:
+    build:
+      context: .
+      dockerfile: services/ui/Dockerfile
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-http://localhost:8000}
+    depends_on:
+      - gateway
+    ports:
+      - "3000:8080"

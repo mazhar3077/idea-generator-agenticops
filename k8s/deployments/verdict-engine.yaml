@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: verdict-engine
+  namespace: idea-validator
+  labels:
+    app: verdict-engine
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: verdict-engine
+  template:
+    metadata:
+      labels:
+        app: verdict-engine
+    spec:
+      containers:
+        - name: verdict-engine
+          image: idea-verdict-engine:sha-placeholder
+          ports:
+            - containerPort: 8000
+          env:
+            - name: VERDICT_CONFIG_PATH
+              value: /etc/verdict/verdict_config.yaml
+          volumeMounts:
+            - name: verdict-config
+              mountPath: /etc/verdict
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+      volumes:
+        - name: verdict-config
+          configMap:
+            name: verdict-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: verdict-engine
+  namespace: idea-validator
+spec:
+  selector:
+    app: verdict-engine
+  ports:
+    - port: 8000
+      targetPort: 8000
