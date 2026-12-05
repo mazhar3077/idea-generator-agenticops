@@ -9,6 +9,7 @@ ignore = ["B008", "E501"]
 [tool.mypy]
 python_version = "3.12"
 explicit_package_bases = true
+follow_imports = "silent"
 warn_return_any = true
 warn_unused_configs = true
 ignore_missing_imports = true

@@ -41,6 +41,8 @@ data/raw/*
 # Logs & traces
 *.log
 traces/*.jsonl
+data/traces/*.jsonl
+data/qdrant/
 
 # OS / IDE
 .DS_Store

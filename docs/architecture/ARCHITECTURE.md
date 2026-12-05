@@ -270,7 +270,7 @@ flowchart LR
 
 ## 9. GitHub Collaboration & Branch Protection Status (Verified Findings)
 - **Repository:** `mazhar3077/idea-generator-agenticops` (`PRIVATE`, default branch `main`). Visibility will **not** be changed without explicit user permission.
-- **Collaborator Status (verified via `gh api`):** Invitation `#348837920` (`write` permission) was sent to `Adnan3974` and **remains `PENDING`** (`Adnan3974` does not yet appear in `/collaborators`).
+- **Collaborator Status (verified via `gh api`):** `Adnan3974` has accepted the repository invitation and is an **active collaborator** with `role_name: write` (`pull: true`, `push: true`, `triage: true`; zero pending invitations remain). Feature branches (`feat/...`) + PRs requesting genuine review from `Adnan3974` are used for collaboration.
 - **Branch Protection Status (verified via `gh api`):** `GET /branches/main/protection` and `GET /rulesets` returned **`HTTP 403`: `"Upgrade to GitHub Pro or make this repository public to enable this feature."`** Native branch protection on `main` is **NOT active** on this private Free-tier repository.
 - **Steps to Unlock Private-Repo Branch Protection via GitHub Student Developer Pack:**
   1. **Eligibility:** Enrolled in a degree- or diploma-granting institution (e.g., university/college, age >= 13) with a personal GitHub account (`mazhar3077`).
