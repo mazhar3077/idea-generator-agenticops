@@ -1,6 +1,12 @@
 name: jenkins-verify
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - Jenkinsfile
+      - scripts/platform/**
+      - .github/workflows/jenkins-verify.yml
   workflow_dispatch:
 
 jobs:
