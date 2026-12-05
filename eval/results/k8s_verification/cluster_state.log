@@ -1,0 +1,101 @@
+=== KUBECTL GET ALL,PVC,NETPOL,HPA,INGRESS ===
+NAME                                 READY   STATUS      RESTARTS   AGE   IP               NODE                     NOMINATED NODE   READINESS GATES
+pod/db-migrate-p29tq                 0/1     Completed   0          70s   192.168.199.9    idea-k8s-control-plane   <none>           <none>
+pod/gateway-748d74c76c-ffjnv         1/1     Running     0          62s   192.168.199.13   idea-k8s-control-plane   <none>           <none>
+pod/postgres-0                       1/1     Running     0          92s   192.168.199.8    idea-k8s-control-plane   <none>           <none>
+pod/profile-cache-68c96bbcdb-9zm64   1/1     Running     0          62s   192.168.199.11   idea-k8s-control-plane   <none>           <none>
+pod/redis-0                          1/1     Running     0          92s   192.168.199.7    idea-k8s-control-plane   <none>           <none>
+pod/scouts-6474945b6c-whfsp          1/1     Running     0          62s   192.168.199.14   idea-k8s-control-plane   <none>           <none>
+pod/tool-layer-5f9c69ccdc-l9w4d      1/1     Running     0          62s   192.168.199.12   idea-k8s-control-plane   <none>           <none>
+pod/ui-679977499f-pbn72              1/1     Running     0          61s   192.168.199.15   idea-k8s-control-plane   <none>           <none>
+pod/verdict-engine-b4bf8c796-bkj88   1/1     Running     0          62s   192.168.199.10   idea-k8s-control-plane   <none>           <none>
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/gateway          ClusterIP   10.96.199.58    <none>        8000/TCP   62s   app=gateway
+service/postgres         ClusterIP   10.96.30.49     <none>        5432/TCP   92s   app=postgres
+service/profile-cache    ClusterIP   10.96.113.176   <none>        8000/TCP   62s   app=profile-cache
+service/redis            ClusterIP   10.96.180.42    <none>        6379/TCP   92s   app=redis
+service/scouts           ClusterIP   10.96.172.219   <none>        8000/TCP   62s   app=scouts
+service/tool-layer       ClusterIP   10.96.35.21     <none>        8000/TCP   62s   app=tool-layer
+service/ui               ClusterIP   10.96.143.201   <none>        8080/TCP   61s   app=ui
+service/verdict-engine   ClusterIP   10.96.90.126    <none>        8000/TCP   62s   app=verdict-engine
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS       IMAGES                        SELECTOR
+deployment.apps/gateway          1/1     1            1           62s   gateway          idea-gateway:9f959f7          app=gateway
+deployment.apps/profile-cache    1/1     1            1           62s   profile-cache    idea-profile-cache:9f959f7    app=profile-cache
+deployment.apps/scouts           1/1     1            1           62s   scouts           idea-scouts:9f959f7           app=scouts
+deployment.apps/tool-layer       1/1     1            1           62s   tool-layer       idea-tool-layer:9f959f7       app=tool-layer
+deployment.apps/ui               1/1     1            1           61s   ui               idea-ui:9f959f7               app=ui
+deployment.apps/verdict-engine   1/1     1            1           62s   verdict-engine   idea-verdict-engine:9f959f7   app=verdict-engine
+
+NAME                                       DESIRED   CURRENT   READY   AGE   CONTAINERS       IMAGES                                SELECTOR
+replicaset.apps/gateway-748d74c76c         1         1         1       62s   gateway          idea-gateway:9f959f7                  app=gateway,pod-template-hash=748d74c76c
+replicaset.apps/profile-cache-68c96bbcdb   1         1         1       62s   profile-cache    idea-profile-cache:9f959f7            app=profile-cache,pod-template-hash=68c96bbcdb
+replicaset.apps/scouts-6474945b6c          1         1         1       62s   scouts           idea-scouts:9f959f7                   app=scouts,pod-template-hash=6474945b6c
+replicaset.apps/tool-layer-5f9c69ccdc      1         1         1       62s   tool-layer       idea-tool-layer:9f959f7               app=tool-layer,pod-template-hash=5f9c69ccdc
+replicaset.apps/ui-679977499f              1         1         1       61s   ui               idea-ui:9f959f7                       app=ui,pod-template-hash=679977499f
+replicaset.apps/verdict-engine-76f6fbd97   0         0         0       39s   verdict-engine   idea-verdict-engine:bad-release-tag   app=verdict-engine,pod-template-hash=76f6fbd97
+replicaset.apps/verdict-engine-b4bf8c796   1         1         1       62s   verdict-engine   idea-verdict-engine:9f959f7           app=verdict-engine,pod-template-hash=b4bf8c796
+
+NAME                        READY   AGE   CONTAINERS   IMAGES
+statefulset.apps/postgres   1/1     92s   postgres     postgres:16.4-alpine
+statefulset.apps/redis      1/1     92s   redis        redis:7.4-alpine
+
+NAME                                              REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/gateway-hpa   Deployment/gateway   cpu: 1%/75%   1         3         1          91s
+
+NAME                   STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES                    SELECTOR
+job.batch/db-migrate   Complete   1/1           8s         70s   db-migrate   idea-migrations:9f959f7   batch.kubernetes.io/controller-uid=1f7bac34-50e2-4d3d-b95a-8e8400de4da5
+
+NAME                                             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/postgres-data-postgres-0   Bound    pvc-39a3ab7b-5012-4829-bf7a-c7117b1d6409   2Gi        RWO            standard       <unset>                 92s   Filesystem
+persistentvolumeclaim/redis-data-redis-0         Bound    pvc-8a37d441-d1cb-4021-a4d2-4ea6f91e68fa   1Gi        RWO            standard       <unset>                 92s   Filesystem
+
+NAME                                                      POD-SELECTOR     AGE
+networkpolicy.networking.k8s.io/allow-dns-and-internal    <none>           91s
+networkpolicy.networking.k8s.io/allow-tool-layer-egress   app=tool-layer   91s
+networkpolicy.networking.k8s.io/default-deny-egress       <none>           91s
+
+NAME                                     CLASS    HOSTS   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/idea-ingress   <none>   *                 80      91s
+=== EVENTS ===
+61s         Normal    Scheduled                      pod/ui-679977499f-pbn72                          Successfully assigned idea-validator/ui-679977499f-pbn72 to idea-k8s-control-plane
+61s         Normal    Started                        pod/profile-cache-68c96bbcdb-9zm64               Started container profile-cache
+61s         Normal    Pulled                         pod/tool-layer-5f9c69ccdc-l9w4d                  Container image "idea-tool-layer:9f959f7" already present on machine
+61s         Normal    Created                        pod/tool-layer-5f9c69ccdc-l9w4d                  Created container: tool-layer
+61s         Normal    Pulled                         pod/profile-cache-68c96bbcdb-9zm64               Container image "idea-profile-cache:9f959f7" already present on machine
+60s         Normal    Started                        pod/ui-679977499f-pbn72                          Started container ui
+60s         Normal    Started                        pod/scouts-6474945b6c-whfsp                      Started container scouts
+60s         Normal    Started                        pod/tool-layer-5f9c69ccdc-l9w4d                  Started container tool-layer
+60s         Normal    Pulled                         pod/ui-679977499f-pbn72                          Container image "idea-ui:9f959f7" already present on machine
+60s         Normal    Created                        pod/ui-679977499f-pbn72                          Created container: ui
+60s         Normal    Started                        pod/gateway-748d74c76c-ffjnv                     Started container gateway
+60s         Normal    Pulled                         pod/scouts-6474945b6c-whfsp                      Container image "idea-scouts:9f959f7" already present on machine
+60s         Normal    Created                        pod/scouts-6474945b6c-whfsp                      Created container: scouts
+59s         Warning   Unhealthy                      pod/profile-cache-68c96bbcdb-9zm64               Readiness probe failed: Get "http://192.168.199.11:8000/ready": dial tcp 192.168.199.11:8000: connect: connection refused
+57s         Warning   Unhealthy                      pod/scouts-6474945b6c-whfsp                      Readiness probe failed: Get "http://192.168.199.14:8000/ready": dial tcp 192.168.199.14:8000: connect: connection refused
+57s         Warning   Unhealthy                      pod/tool-layer-5f9c69ccdc-l9w4d                  Readiness probe failed: Get "http://192.168.199.12:8000/ready": dial tcp 192.168.199.12:8000: connect: connection refused
+39s         Normal    SuccessfulCreate               replicaset/verdict-engine-76f6fbd97              Created pod: verdict-engine-76f6fbd97-r8cvd
+39s         Normal    ScalingReplicaSet              deployment/verdict-engine                        Scaled up replica set verdict-engine-76f6fbd97 from 0 to 1
+39s         Normal    Scheduled                      pod/verdict-engine-76f6fbd97-r8cvd               Successfully assigned idea-validator/verdict-engine-76f6fbd97-r8cvd to idea-k8s-control-plane
+38s         Normal    Pulling                        pod/verdict-engine-76f6fbd97-r8cvd               Pulling image "idea-verdict-engine:bad-release-tag"
+38s         Warning   Failed                         pod/verdict-engine-76f6fbd97-r8cvd               Failed to pull image "idea-verdict-engine:bad-release-tag": failed to pull and unpack image "docker.io/library/idea-verdict-engine:bad-release-tag": failed to resolve reference "docker.io/library/idea-verdict-engine:bad-release-tag": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+38s         Warning   Failed                         pod/verdict-engine-76f6fbd97-r8cvd               Error: ErrImagePull
+36s         Normal    BackOff                        pod/verdict-engine-76f6fbd97-r8cvd               Back-off pulling image "idea-verdict-engine:bad-release-tag"
+36s         Warning   Failed                         pod/verdict-engine-76f6fbd97-r8cvd               Error: ImagePullBackOff
+31s         Warning   FailedGetResourceMetric        horizontalpodautoscaler/gateway-hpa              failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server could not find the requested resource (get pods.metrics.k8s.io)
+31s         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/gateway-hpa              invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server could not find the requested resource (get pods.metrics.k8s.io)
+28s         Normal    SuccessfulDelete               replicaset/verdict-engine-76f6fbd97              Deleted pod: verdict-engine-76f6fbd97-r8cvd
+28s         Normal    ScalingReplicaSet              deployment/verdict-engine                        Scaled down replica set verdict-engine-76f6fbd97 from 1 to 0
+16s         Warning   FailedGetResourceMetric        horizontalpodautoscaler/gateway-hpa              failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+16s         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/gateway-hpa              invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+=== KUBECTL TOP PODS ===
+NAME                             CPU(cores)   MEMORY(bytes)   
+gateway-748d74c76c-ffjnv         1m           247Mi           
+postgres-0                       7m           31Mi            
+profile-cache-68c96bbcdb-9zm64   1m           70Mi            
+redis-0                          4m           3Mi             
+scouts-6474945b6c-whfsp          1m           50Mi            
+tool-layer-5f9c69ccdc-l9w4d      1m           50Mi            
+ui-679977499f-pbn72              1m           3Mi             
+verdict-engine-b4bf8c796-bkj88   13m          47Mi            

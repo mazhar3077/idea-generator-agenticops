@@ -1,0 +1,194 @@
+{
+  "test_examples": 66,
+  "test_ideas": 11,
+  "human_checked_in_test": 0,
+  "models": {
+    "base": {
+      "evaluated_examples": 66,
+      "mae": 1.2758,
+      "within_1_pt_acc": 0.4091,
+      "json_validity_rate": 1.0,
+      "evidence_id_validity_rate": 0.4848,
+      "avg_latency_ms": 5837.88,
+      "cost_per_score_usd": 0.0,
+      "per_dimension": {
+        "competition": {
+          "count": 11,
+          "mae": 1.95,
+          "within_1_pt_acc": 0.0909,
+          "json_validity_rate": 1.0
+        },
+        "demand_pain": {
+          "count": 11,
+          "mae": 1.2909,
+          "within_1_pt_acc": 0.2727,
+          "json_validity_rate": 1.0
+        },
+        "differentiation": {
+          "count": 11,
+          "mae": 1.3182,
+          "within_1_pt_acc": 0.4545,
+          "json_validity_rate": 1.0
+        },
+        "feasibility": {
+          "count": 11,
+          "mae": 1.2909,
+          "within_1_pt_acc": 0.4545,
+          "json_validity_rate": 1.0
+        },
+        "learning": {
+          "count": 11,
+          "mae": 0.5773,
+          "within_1_pt_acc": 1.0,
+          "json_validity_rate": 1.0
+        },
+        "risk": {
+          "count": 11,
+          "mae": 1.2273,
+          "within_1_pt_acc": 0.1818,
+          "json_validity_rate": 1.0
+        }
+      },
+      "failure_cases": [
+        {
+          "index": 1,
+          "dimension": "competition",
+          "predicted_score": 4.0,
+          "expected_score": 1.2,
+          "abs_error": 2.8,
+          "reason": "The student's idea aligns well with the current market trends by focusing on providing essential tools for developers through an API-driven approach."
+        },
+        {
+          "index": 2,
+          "dimension": "differentiation",
+          "predicted_score": 4.0,
+          "expected_score": 1.4,
+          "abs_error": 2.6,
+          "reason": "The student's idea aligns well with the concept of an API-driven developer experience platform by focusing on reducing development overhead through pre-integrated tools."
+        },
+        {
+          "index": 7,
+          "dimension": "competition",
+          "predicted_score": 4.0,
+          "expected_score": 1.75,
+          "abs_error": 2.25,
+          "reason": "The Idea describes a solution that addresses a real need by providing a tool for developers to easily integrate user-facing SaaS functionalities, which aligns well with the competi"
+        },
+        {
+          "index": 10,
+          "dimension": "risk",
+          "predicted_score": 3.0,
+          "expected_score": 4.2,
+          "abs_error": 1.2,
+          "reason": "The student's idea involves creating a tool that helps developers integrate user-facing SaaS products, which can be beneficial but may face challenges related to competition."
+        },
+        {
+          "index": 12,
+          "dimension": "demand_pain",
+          "predicted_score": 3.0,
+          "expected_score": 4.65,
+          "abs_error": 1.65,
+          "reason": "The student's idea of the Requestly Workflow Assistant addresses a common pain point in software development, specifically related to the challenges faced by developers who need to"
+        }
+      ],
+      "status": "EVALUATED",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct"
+    },
+    "finetuned": {
+      "evaluated_examples": 66,
+      "mae": 0.7468,
+      "within_1_pt_acc": 0.697,
+      "json_validity_rate": 0.9545,
+      "evidence_id_validity_rate": 1.0,
+      "avg_latency_ms": 4309.16,
+      "cost_per_score_usd": 0.0,
+      "per_dimension": {
+        "competition": {
+          "count": 11,
+          "mae": 0.815,
+          "within_1_pt_acc": 0.5455,
+          "json_validity_rate": 0.9091
+        },
+        "demand_pain": {
+          "count": 11,
+          "mae": 0.4773,
+          "within_1_pt_acc": 0.8182,
+          "json_validity_rate": 1.0
+        },
+        "differentiation": {
+          "count": 11,
+          "mae": 0.5545,
+          "within_1_pt_acc": 0.8182,
+          "json_validity_rate": 1.0
+        },
+        "feasibility": {
+          "count": 11,
+          "mae": 1.31,
+          "within_1_pt_acc": 0.3636,
+          "json_validity_rate": 0.9091
+        },
+        "learning": {
+          "count": 11,
+          "mae": 0.4773,
+          "within_1_pt_acc": 0.9091,
+          "json_validity_rate": 1.0
+        },
+        "risk": {
+          "count": 11,
+          "mae": 0.92,
+          "within_1_pt_acc": 0.7273,
+          "json_validity_rate": 0.9091
+        }
+      },
+      "failure_cases": [
+        {
+          "index": 1,
+          "dimension": "competition",
+          "predicted_score": 2.7,
+          "expected_score": 1.2,
+          "abs_error": 1.5,
+          "reason": "Several established players serve this segment. Grounded in card_yc_13095#c0, card_gh_1332594956#c0, card_yc_13095#c1."
+        },
+        {
+          "index": 2,
+          "dimension": "differentiation",
+          "predicted_score": 3.7,
+          "expected_score": 1.4,
+          "abs_error": 2.3,
+          "reason": "Several independent sources demonstrate similar products or features. Grounded in card_yc_13095#c0, card_gh_1332594956#c0, card_yc_13095#c1."
+        },
+        {
+          "index": 7,
+          "dimension": "competition",
+          "predicted_score": 3.2,
+          "expected_score": 1.75,
+          "abs_error": 1.45,
+          "reason": "Several established players serve this segment, but none dominate. Grounded in card_yc_23944#c0, card_yc_23944#c1, card_gh_1438729262#c0."
+        },
+        {
+          "index": 11,
+          "dimension": "learning",
+          "predicted_score": 3.2,
+          "expected_score": 4.3,
+          "abs_error": 1.1,
+          "reason": "Moderate practice in problem understanding and application of concepts learned elsewhere. Grounded in card_yc_23944#c0, card_yc_23944#c1, card_gh_1438729262#c0."
+        },
+        {
+          "index": 12,
+          "dimension": "demand_pain",
+          "predicted_score": 3.65,
+          "expected_score": 4.65,
+          "abs_error": 1.0,
+          "reason": "Three independent sources show clear, recurring pain points without differentiating solutions. Grounded in card_yc_24787#c0, card_yc_25690#c0, card_yc_29719#c0."
+        }
+      ],
+      "status": "EVALUATED",
+      "model": "/content/scd_finetune/outputs/best-scorer-merged"
+    },
+    "hosted": {
+      "model": "gpt-4o-mini",
+      "status": "BLOCKED_NO_API_KEY",
+      "reason": "OPENAI_API_KEY not configured in environment."
+    }
+  }
+}

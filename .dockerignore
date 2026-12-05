@@ -9,10 +9,15 @@ __pycache__
 node_modules
 services/ui/dist
 data/raw
+data/qdrant
+data/traces
 *.gguf
 *.safetensors
 *.bin
+*.pt
+*.pth
 .env
 *.db
+*.sqlite*
 traces/*.jsonl
 docs/screenshots

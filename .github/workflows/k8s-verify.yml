@@ -1,0 +1,152 @@
+name: k8s-verify
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  kind-calico-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubectl and kind
+        run: |
+          set -euo pipefail
+          curl -sLo /tmp/kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-amd64
+          chmod +x /tmp/kind && sudo mv /tmp/kind /usr/local/bin/kind
+          K8S_VER=$(curl -sL https://dl.k8s.io/release/stable.txt)
+          curl -sLo /tmp/kubectl "https://dl.k8s.io/release/${K8S_VER}/bin/linux/amd64/kubectl"
+          chmod +x /tmp/kubectl && sudo mv /tmp/kubectl /usr/local/bin/kubectl
+          kind version
+          kubectl version --client
+
+      - name: Create kind cluster without default CNI
+        run: |
+          cat <<'EOF' > /tmp/kind-calico.yaml
+          kind: Cluster
+          apiVersion: kind.x-k8s.io/v1alpha4
+          networking:
+            disableDefaultCNI: true
+            podSubnet: 192.168.0.0/16
+          EOF
+          kind create cluster --name idea-k8s --config /tmp/kind-calico.yaml --wait 120s
+
+      - name: Install Calico CNI for NetworkPolicy enforcement
+        run: |
+          kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.2/manifests/calico.yaml
+          kubectl -n kube-system rollout status daemonset/calico-node --timeout=240s
+          kubectl -n kube-system rollout status deployment/calico-kube-controllers --timeout=180s
+          kubectl -n kube-system rollout status deployment/coredns --timeout=120s
+          kubectl get nodes -o wide
+
+      - name: Build SHA-tagged runtime images and load into kind
+        run: |
+          set -euo pipefail
+          SHA=$(git rev-parse --short HEAD)
+          echo "GIT_SHA=${SHA}" >> "$GITHUB_ENV"
+
+          for spec in \
+            verdict-engine:services/verdict_engine/Dockerfile \
+            profile-cache:services/profile_cache/Dockerfile \
+            migrations:jobs/migrations/Dockerfile \
+            tool-layer:services/tool_layer/Dockerfile \
+            scouts:services/scouts/Dockerfile \
+            ui:services/ui/Dockerfile \
+            gateway:services/gateway/Dockerfile
+          do
+            name="${spec%%:*}"
+            df="${spec#*:}"
+            tar_file="/tmp/idea-${name}.tar"
+            docker buildx build --provenance=false --sbom=false -f "$df" --output "type=docker,name=docker.io/library/idea-${name}:${SHA},dest=${tar_file}" .
+            docker exec -i idea-k8s-control-plane ctr --namespace=k8s.io images import - < "${tar_file}"
+            rm -f "${tar_file}"
+          done
+          docker exec idea-k8s-control-plane crictl images | grep idea-
+
+      - name: Deploy namespace, secrets, configmaps, statefulsets, and network policies
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/k8s-evidence
+          kubectl apply -f k8s/namespace.yaml
+          kubectl -n idea-validator create secret generic app-secrets \
+            --from-literal=DATABASE_URL="postgresql+psycopg://idea_user:devpass@postgres:5432/idea_validator" \
+            --from-literal=POSTGRES_PASSWORD="devpass" \
+            --from-literal=JWT_SECRET="ci-test-secret" \
+            --from-literal=HOSTED_LLM_API_KEY=""
+          kubectl apply -f k8s/configmaps/
+          kubectl apply -f k8s/statefulsets/postgres.yaml
+          kubectl apply -f k8s/statefulsets/redis.yaml
+          kubectl apply -f k8s/network-policies/
+          kubectl apply -f k8s/ingress/
+          kubectl apply -f k8s/hpa/
+
+          kubectl -n idea-validator rollout status statefulset/postgres --timeout=180s
+          kubectl -n idea-validator rollout status statefulset/redis --timeout=180s
+
+      - name: Run DB migration Job and deploy core microservices
+        run: |
+          set -euo pipefail
+          tmp_k8s=$(mktemp -d)
+          cp -r k8s/deployments k8s/jobs "$tmp_k8s/"
+          find "$tmp_k8s" -type f -name '*.yaml' -exec sed -i "s/sha-placeholder/${GIT_SHA}/g" {} +
+
+          kubectl apply -f "$tmp_k8s/jobs/db-migrate.yaml"
+          kubectl wait -n idea-validator --for=condition=complete job/db-migrate --timeout=180s
+          kubectl logs -n idea-validator job/db-migrate | tee /tmp/k8s-evidence/db_migrate.log
+
+          for svc in verdict-engine profile-cache tool-layer scouts gateway ui; do
+            kubectl apply -f "$tmp_k8s/deployments/${svc}.yaml"
+          done
+          for svc in verdict-engine profile-cache tool-layer scouts gateway ui; do
+            kubectl rollout status "deployment/${svc}" -n idea-validator --timeout=180s
+          done
+
+      - name: Run Kubernetes smoke, NetworkPolicy isolation, and rollout/rollback checks
+        run: |
+          set -euo pipefail
+          bash scripts/platform/smoke_test.sh | tee /tmp/k8s-evidence/smoke_test.log
+          bash scripts/platform/test_network_policy.sh | tee /tmp/k8s-evidence/network_policy.log
+          bash scripts/platform/demo_rollout_rollback.sh verdict-engine | tee /tmp/k8s-evidence/rollout_rollback.log
+
+      - name: Install metrics-server and collect real kubectl top measurements
+        run: |
+          set -euo pipefail
+          kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+          kubectl patch deployment metrics-server -n kube-system --type='json' \
+            -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+          kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
+          for i in $(seq 1 24); do
+            if kubectl top pods -n idea-validator >/tmp/k8s-evidence/kubectl_top.log 2>/dev/null; then
+              echo "metrics-server ready after ${i} attempts"
+              break
+            fi
+            sleep 5
+          done
+          {
+            echo "=== KUBECTL TOP NODES ==="
+            kubectl top nodes
+            echo "=== KUBECTL TOP PODS (idea-validator) ==="
+            kubectl top pods -n idea-validator
+          } | tee /tmp/k8s-evidence/kubectl_top.log
+
+      - name: Collect live Kubernetes cluster state
+        if: always()
+        run: |
+          mkdir -p /tmp/k8s-evidence
+          {
+            echo "=== KUBECTL GET ALL,PVC,NETPOL,HPA,INGRESS ==="
+            kubectl get all,pvc,netpol,hpa,ingress -n idea-validator -o wide
+            echo "=== EVENTS ==="
+            kubectl get events -n idea-validator --sort-by=.lastTimestamp | tail -n 30
+            echo "=== KUBECTL TOP PODS ==="
+            kubectl top pods -n idea-validator 2>&1 || true
+          } | tee /tmp/k8s-evidence/cluster_state.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k8s-verification-logs
+          path: /tmp/k8s-evidence/

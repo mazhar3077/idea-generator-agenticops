@@ -1,0 +1,17 @@
+{
+  "dataset_version": "ft@v1",
+  "total_examples": 396,
+  "total_ideas": 66,
+  "splits": {
+    "train": 276,
+    "val": 54,
+    "test": 66
+  },
+  "ideas_per_split": {
+    "train": 46,
+    "val": 9,
+    "test": 11
+  },
+  "human_review_sheet_rows": 72,
+  "human_checked_count": 0
+}

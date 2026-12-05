@@ -1,0 +1,15 @@
+=== Smoke Test (namespace=idea-validator) ===
+deployment "verdict-engine" successfully rolled out
+deployment "gateway" successfully rolled out
+deployment "profile-cache" successfully rolled out
+deployment "tool-layer" successfully rolled out
+deployment "ui" successfully rolled out
+--- Probing verdict-engine /health, /ready, and /verdict ---
+/health {"status":"ok","service":"verdict-engine"}
+/ready {"status":"ready","engine_version":"m11@v1"}
+POST /verdict -> GO 83.6 0.7692
+--- Probing gateway /health and /ready ---
+/health {"status":"ok","service":"gateway"}
+/ready {"status":"ready"}
+--- Probing ui /health and /ready ---
+{"status":"ok","service":"ui"}{"status":"ready","service":"ui"}Smoke tests passed.

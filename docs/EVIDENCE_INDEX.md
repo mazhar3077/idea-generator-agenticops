@@ -1,4 +1,4 @@
-# Evidence & Screenshot Index — CS4032 Semester Project
+# Evidence & Screenshot Index - CS4032 Semester Project
 
 Every submission artifact and screenshot listed below must be **genuine** (captured from actual command output, CI runs, Kubernetes cluster state, or browser sessions). No fabricated outputs or edited screenshots are permitted.
 
@@ -8,10 +8,10 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-GH-01 | Protected `main` + PR with required checks | `docs/screenshots/github_branch_protection_pr.png` | GitHub Settings -> Branch protection / Ruleset (requires Pro or Public repo) + open PR showing required status checks | NOT STARTED |
-| EV-GH-02 | Intentional merge-conflict PR resolved | `docs/screenshots/github_merge_conflict_pr.png` | Two branches editing the same file lines, conflict resolved cleanly in PR and merged | NOT STARTED |
-| EV-GH-03 | Green GitHub Actions PR run | `docs/screenshots/github_actions_green.png` | All `pr-checks.yml` jobs green on PR | NOT STARTED |
-| EV-GH-04 | Failing GitHub Actions PR run | `docs/screenshots/github_actions_failing.png` | Intentional failing check (e.g., lint/test/retrieval gate) caught on PR before fix | NOT STARTED |
+| EV-GH-01 | Protected `main` + PR with required checks | `eval/results/platform_ci_evidence.json` | GitHub branch protection API blocked (`HTTP 403`) on Free private repo; PR #1 and PR #2 active awaiting `Adnan3974` review | BLOCKED (GH FREE PLAN / REVIEW) |
+| EV-GH-02 | Intentional merge-conflict PR resolved | `eval/results/merge_conflict_evidence.txt` | Real PR #3 (`demo/conflict-resolution` -> `feat/phase6-infra-devops`) `CONFLICT (content)` on `DEPLOYMENT_NOTES.md`, resolved cleanly (`9ad92b5`) | VERIFIED (GIT LOG) |
+| EV-GH-03 | Green GitHub Actions PR run | `eval/results/platform_ci_evidence.json` | All 21 `pr-checks.yml` jobs green on PR #2 (runs `47527935129`, `47531202399`, `47548067481`) | VERIFIED (CI LOG) |
+| EV-GH-04 | Failing GitHub Actions PR run | `eval/results/platform_ci_evidence.json` | Real Trivy CRITICAL CVE failure on PR #2 (run `47519817274` before CVE fix) + PR #1 `47507418608` | VERIFIED (CI LOG) |
 
 ---
 
@@ -19,8 +19,8 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-JK-01 | Green Jenkins pipeline run | `docs/screenshots/jenkins_green.png` | Jenkins Stage View showing Checkout -> Build/SHA Tag -> Push -> Deploy -> Smoke -> Eval green | NOT STARTED |
-| EV-JK-02 | Failing Jenkins pipeline run | `docs/screenshots/jenkins_failing.png` | Jenkins run halted on failed smoke test / eval regression (`Pipeline failed, nothing promoted`) | NOT STARTED |
+| EV-JK-01 | Green Jenkins pipeline run | `docs/screenshots/jenkins_stage_view.png`, `docs/screenshots/jenkins_green.png` | Run `47548067439`: Jenkins v2.580.3 executing repository `Jenkinsfile` (`EVAL_MIN_AGREEMENT=0.70`) -> Build `#1` `SUCCESS` (`8 min 34 sec`) | VERIFIED (REAL JENKINS UI PNG) |
+| EV-JK-02 | Failing Jenkins pipeline run | `docs/screenshots/jenkins_failing.png`, `eval/results/jenkins_verification/jenkins_build2_fail_console.log` | Run `47548067439`: `EVAL_MIN_AGREEMENT=0.99` -> Build `#2` `FAILURE` (`7 min 11 sec`) failing at `Nightly Eval vs Baseline`, triggering `post { failure }` | VERIFIED (UI PNG + CONSOLE LOG) |
 
 ---
 
@@ -28,10 +28,10 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-K8S-01 | All pods running in `idea-validator` | `docs/screenshots/k8s_all_pods.png` | `kubectl get pods,svc,pvc -n idea-validator` showing all module pods `Running` & `Ready` | NOT STARTED |
-| EV-K8S-02 | Rolling update & rollback (`rollout undo`) | `docs/screenshots/k8s_rollout_rollback.png` | `kubectl rollout status`, bad release failing readiness, `kubectl rollout undo`, restored healthy revision | NOT STARTED |
-| EV-K8S-03 | NetworkPolicy enforcement test | `docs/screenshots/k8s_network_policy.png` | Non-M5 pod blocked reaching external HTTPS (`curl` timeout/fail) AND M5 `tool-layer` pod succeeding | NOT STARTED |
-| EV-K8S-04 | Resource measurements (`kubectl top`) | `docs/screenshots/k8s_kubectl_top.png` | `kubectl top pods -n idea-validator` matching Config/Deployment `requests` & `limits` | NOT STARTED |
+| EV-K8S-01 | All pods running in `idea-validator` | `eval/results/k8s_verification/cluster_state.log` | Real `kind` v0.27.0 + Calico CNI run `47548067500`: StatefulSets, `db-migrate`, and 6 core pods Running/Ready | VERIFIED (CI LOG) |
+| EV-K8S-02 | Rolling update & rollback (`rollout undo`) | `eval/results/k8s_verification/rollout_rollback.log` | Faulty image `ImagePullBackOff` kept `1/1 Running` (`maxUnavailable: 0`); `kubectl rollout undo` restored SHA `9f959f7` | VERIFIED (CI LOG) |
+| EV-K8S-03 | NetworkPolicy enforcement test | `eval/results/k8s_verification/network_policy.log` | Calico CNI: `verdict-engine` external HTTPS timed out; internal `/health` 200; `tool-layer` external HTTPS 200 | VERIFIED (CI LOG) |
+| EV-K8S-04 | Resource measurements (`kubectl top`) | `eval/results/k8s_verification/kubectl_top.log` | Run `47548067500` with official `metrics-server` (`--kubelet-insecure-tls`): node `254m` (12%) / `1912Mi` (24%) + all 8 pods measured | VERIFIED (CI LOG) |
 
 ---
 
@@ -39,13 +39,13 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-UI-01 | Student Profile editor | `docs/screenshots/ui_profile.png` | Browser capture of `/profile` showing skills, hours/week, weeks, team size, compute, goal | NOT STARTED |
-| EV-UI-02 | Discover ranked results | `docs/screenshots/ui_discover_results.png` | Browser capture of `/discover/results/:runId` with ranked ideas and verdicts | NOT STARTED |
-| EV-UI-03 | Live agent activity (SSE) | `docs/screenshots/ui_live_agents.png` | Browser capture of live running agent, tool calls, and token/USD spend stream | NOT STARTED |
-| EV-UI-04 | Complete Verdict Card | `docs/screenshots/ui_verdict_card.png` | Browser capture of verdict, score, confidence, stability, 4 gates, 6 scores + evidence links, weights, versions | NOT STARTED |
-| EV-UI-05 | Challenge flow | `docs/screenshots/ui_challenge.png` | Browser capture of Challenge submission & Critic evidence check result | NOT STARTED |
-| EV-UI-06 | What-If Version 2 | `docs/screenshots/ui_whatif_v2.png` | Browser capture showing applied change creating `Version 2` with updated verdict | NOT STARTED |
-| EV-UI-07 | `INSUFFICIENT EVIDENCE` card | `docs/screenshots/ui_insufficient_evidence.png` | Browser capture showing explicit missing sources/platforms explanation without guessing | NOT STARTED |
+| EV-UI-01 | Student Profile editor | `docs/screenshots/ui_profile.png` | Genuine Edge capture of live UI `/profile` with skills, hours/week, weeks, team size, compute, goal | VERIFIED |
+| EV-UI-02 | Discover ranked results | `docs/screenshots/ui_discover_results.png` | Genuine Edge capture of live Discover workflow results ranked with verdicts over 1,735-card KB | VERIFIED |
+| EV-UI-03 | Live agent activity (SSE) | `docs/screenshots/ui_live_agents.png` | Genuine Edge capture of live running agents, SSE events, tool calls, and token/USD spend | VERIFIED |
+| EV-UI-04 | Complete Verdict Card | `docs/screenshots/ui_verdict_card.png` | Genuine Edge capture (`GO`, score `80.7`, `STABLE`, 4 gates, 6 scores + KB links, weights, versions) | VERIFIED |
+| EV-UI-05 | Challenge flow | `docs/screenshots/ui_challenge.png` | Genuine Edge capture of live Challenge submission & M12 Critic verification | VERIFIED |
+| EV-UI-06 | What-If Version 2 | `docs/screenshots/ui_whatif_v2.png` | Genuine Edge capture showing applied What-If creating `Version v2` (`NO-GO 64.8` -> `GO 72.3`) | VERIFIED |
+| EV-UI-07 | `INSUFFICIENT EVIDENCE` card | `docs/screenshots/ui_insufficient_evidence.png` | Genuine Edge capture showing explicit missing sources/platforms explanation without guessing | VERIFIED |
 
 ---
 
@@ -53,9 +53,9 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-OPS-01 | Hybrid retrieval result | `docs/screenshots/ops_retrieval_result.png` | Retrieval query output showing `evidence_id` (`card_id#chunk`), source URL, quote, and RRF+rerank score + `eval/results/retrieval_eval.json` | NOT STARTED |
-| EV-OPS-02 | Fine-tuning 3-way comparison | `docs/screenshots/ops_finetune_comparison.png` | Real output table (Base vs Fine-tuned vs Hosted: MAE, % within 1 pt, valid JSON %, real evidence ID %, latency, cost) + `eval/results/finetune_comparison.json` | NOT STARTED |
-| EV-OPS-03 | Run Trace & Replay | `docs/screenshots/ops_trace.png` | `GET /runs/{id}/trace` / JSONL trace + `replay_trace.py` verification | NOT STARTED |
-| EV-OPS-04 | AgenticOps Observability Dashboard | `docs/screenshots/ops_dashboard.png` | Live `/observability` UI backed by `/metrics` (cost/verdict, latency/agent, cache hit rate, fallbacks, approvals, blocked injections) | NOT STARTED |
-| EV-OPS-05 | Ingestion Drift Report | `docs/screenshots/ops_drift_report.png` | Post-ingestion drift report output (`eval/results/drift_report.json` / CLI output) | NOT STARTED |
-| EV-OPS-06 | Verdict Tuning Confusion Matrices | `eval/results/verdict_tuning.json` | Before-and-after tuning confusion matrices, agreement, and separate false-GO rate | NOT STARTED |
+| EV-OPS-01 | Hybrid retrieval result | `eval/results/retrieval_eval.json` | Real 22-query retrieval eval (`Recall@5=1.0`, `MRR=0.9545`, `NDCG@5=0.8164` on 1,735 cards) | VERIFIED (JSON) |
+| EV-OPS-02 | Fine-tuning 3-way comparison | `eval/results/finetune_comparison.json`, `eval/results/train_experiments.json` | Real Colab T4 QLoRA sweep (`exp_1p5b_r16_lr2e4` `val_loss=0.8105`) + 66-row test eval: Base MAE `1.2758` / Within-1 `40.91%` / Evid `48.48%` vs Fine-Tuned MAE `0.7468` / Within-1 `69.70%` / Evid `100.00%`; Hosted `BLOCKED_NO_API_KEY` | VERIFIED (COLAB T4 GPU; HOSTED NO KEY) |
+| EV-OPS-03 | Run Trace & Replay | `eval/results/sample_trace_replay.json` | Live `run_ea7469a137` JSONL trace + `replay_trace.py` (`deterministic_match: true`, `$0.0` replay cost) | VERIFIED (JSON) |
+| EV-OPS-04 | AgenticOps Observability Dashboard | `docs/screenshots/ops_dashboard.png` | Genuine Edge capture of live `/observability` UI reading `/metrics` and `/drift` | VERIFIED |
+| EV-OPS-05 | Ingestion Drift Report | `eval/results/drift_report.json` | Real post-ingestion drift report on 1,735 KB cards (freshness, niches, verdicts) & visible in `ops_dashboard.png` | VERIFIED |
+| EV-OPS-06 | Verdict Tuning Confusion Matrices | `eval/results/verdict_tuning.json`, `eval/results/full_eval_report.json` | Real before/after confusion matrices (agreement `0.70`, false-GO `0.0`) & 4 behaviour checks | VERIFIED |

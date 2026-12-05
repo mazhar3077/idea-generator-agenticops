@@ -1,0 +1,75 @@
+{
+  "candidates_evaluated": 90,
+  "changed_from_baseline": false,
+  "applied_to_config": false,
+  "before": {
+    "config_version": "w1",
+    "T_go": 70.0,
+    "T_no": 50.0,
+    "floor": 1.5,
+    "agreement": 0.7,
+    "false_go_count": 0,
+    "false_go_rate_on_nogo": 0.0,
+    "confusion_matrix": {
+      "GO": {
+        "GO": 9,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "PIVOT": {
+        "GO": 2,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 3,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      }
+    }
+  },
+  "after": {
+    "config_version": "w1",
+    "T_go": 70.0,
+    "T_no": 50.0,
+    "floor": 1.5,
+    "agreement": 0.7,
+    "false_go_count": 0,
+    "false_go_rate_on_nogo": 0.0,
+    "confusion_matrix": {
+      "GO": {
+        "GO": 9,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "PIVOT": {
+        "GO": 2,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 3,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 0,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      }
+    }
+  }
+}

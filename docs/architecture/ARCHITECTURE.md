@@ -1,4 +1,4 @@
-# Architecture & Technology Selection — Idea Generator with GO / NO-GO
+# Architecture & Technology Selection - Idea Generator with GO / NO-GO
 
 **Course:** CS4032 Software Construction and Development  
 **Authoritative Specs:** `Semester_Project_Description.pdf`, `Semester_Project_Guide.pdf`  
@@ -12,7 +12,7 @@
 Per `Semester_Project_Description.pdf` (Sections 1.2 & 4) and `Semester_Project_Guide.pdf` (Section 4.1), every module has a **strictly disjoint responsibility, source directory, deployment artifact, Kubernetes workload (where applicable), API contract, test suite, and evidence path**:
 
 - **M1 (`services/ui/` + `services/gateway/`):** Web UI SPA + API Gateway (the sole external entrance).
-- **M2 (`services/profile_cache/` + `jobs/migrations/`):** Profile, Session, and Cache (dedicated layered backend `routes/ -> services/ -> repositories/` + Alembic migrations + Postgres & Redis StatefulSets — completely separate from M1 `services/gateway/`).
+- **M2 (`services/profile_cache/` + `jobs/migrations/`):** Profile, Session, and Cache (dedicated layered backend `routes/ -> services/ -> repositories/` + Alembic migrations + Postgres & Redis StatefulSets, completely separate from M1 `services/gateway/`).
 - **M3–M13, M6i, M10t:** Each has its own dedicated `services/*/` or `jobs/*/` directory and Dockerfile.
 - **M14 (Platform):** Infrastructure, CI/CD, and Kubernetes control-plane artifacts (`.github/workflows/`, `Jenkinsfile`, `k8s/`, `scripts/platform/`), not an application container.
 
@@ -130,9 +130,9 @@ M9 runs **4 parallel scoring agents** via `asyncio.gather`, collectively outputt
 ### 5.2 M11 Deterministic Verdict Engine (Assignment Rules vs. Configurable Design Choices)
 All weights, thresholds, floors, and feasibility parameters are externalized in `config/verdict_config.yaml` and mounted via `ConfigMap/verdict-config`.
 
-1. **Hard-Gate Precedence (Assignment Rule — Evaluated First; First Failure Decides Verdict):**
-   - **Gate 1 — `evidence` (Assignment Rule):** Passes iff `unique_sources >= 3` AND `unique_platforms >= 2`. Failure -> `INSUFFICIENT_EVIDENCE` (states exact missing sources/platforms).
-   - **Gate 2 — `feasibility` (Assignment Rule + Configurable Design Formula):**
+1. **Hard-Gate Precedence (Assignment Rule - Evaluated First; First Failure Decides Verdict):**
+   - **Gate 1 (`evidence`, Assignment Rule):** Passes iff `unique_sources >= 3` AND `unique_platforms >= 2`. Failure -> `INSUFFICIENT_EVIDENCE` (states exact missing sources/platforms).
+   - **Gate 2 (`feasibility`, Assignment Rule + Configurable Design Formula):**
      - *Assignment requirement:* Estimated build effort must fit the student's available hours; otherwise verdict is `NO-GO` with the hours gap stated (`Description` Section 5.2), and a 200-hour team vs. 20-hour solo student must yield appropriately distinct outcomes (`Description` Section 2).
      - *UnSpecified by assignment (Configurable Design Decision):* `Guide` Section 2.1 collects `hours_per_week`, `weeks_available`, and `team_size` without specifying a team-scaling formula. We define `hours_per_week` explicitly in the UI and schema as **weekly hours per team member**, and compute available capacity as:
        $$
@@ -141,15 +141,15 @@ All weights, thresholds, floors, and feasibility parameters are externalized in 
        where `team_coordination_factor` $\alpha \in [0.0, 1.0]$ is **configurable in `verdict-config`** (default $\alpha = 0.75$).
      - *Individual vs. team handling:* For `team_size == 1`, the multiplier is identically `1.0` (`available_hours = hours_per_week * weeks_available`, e.g., `10 * 2 = 20h`). For `team_size > 1`, $\alpha = 0.75$ models communication, code-review, and integration overhead (Brooks' Law) rather than assuming zero-overhead linear scaling ($\alpha = 1.0$ remains selectable via config without code edits).
      - *Pass/Fail & Gap Reporting:* Passes iff `estimated_effort_hours <= available_hours`. On failure, `hours_gap = round(estimated_effort_hours - available_hours, 1)`, verdict is `NO-GO`, and the gate detail states: `"Feasibility gate failed: estimated effort {estimated_effort_hours}h exceeds available capacity {available_hours}h by {hours_gap}h."`
-   - **Gate 3 — `risk` (Assignment Rule):** Passes iff no legal or safety blocker flag is raised (`risk_blocker is None`). Failure -> `NO-GO`, naming the exact blocker.
-   - **Gate 4 — `duplicate` (Assignment Rule):** Passes iff no existing KB product has the same core features for the same user, **unless** `differentiation >= 3.0`. Failure -> `NO-GO`, naming the existing product.
+   - **Gate 3 (`risk`, Assignment Rule):** Passes iff no legal or safety blocker flag is raised (`risk_blocker is None`). Failure -> `NO-GO`, naming the exact blocker.
+   - **Gate 4 (`duplicate`, Assignment Rule):** Passes iff no existing KB product has the same core features for the same user, **unless** `differentiation >= 3.0`. Failure -> `NO-GO`, naming the existing product.
 2. **Weight Normalization & Weighted Score (Assignment Rule):**
    - Goal presets (`startup`: `25/20/20/15/15/5`; `portfolio`: `15/15/15/25/10/20`; `course_project`: `10/10/15/35/10/20`) are validated and normalized so $\sum_{i=1}^6 w_i = 100.0$ ($w_i = 100 \cdot w_i^{\text{raw}} / \sum_j w_j^{\text{raw}}$).
    - Weighted score: $\text{score} = \frac{1}{5}\sum_{i=1}^{6} w_i \cdot s_i \in [0, 100]$.
 3. **Confidence Calculation (Assignment Rule):**
    - $\text{confidence} = 0.7 \times \left(\frac{1}{6}\sum_{i=1}^{6} c_i\right) + 0.3 \times \min\left(1.0, \frac{\text{unique\_sources}}{5}\right)$
    - If $\text{confidence} < 0.5$: verdict = `INSUFFICIENT_EVIDENCE`.
-4. **Thresholds & Floor (Assignment Rule — Starting Values Tunable in ConfigMap):**
+4. **Thresholds & Floor (Assignment Rule - Starting Values Tunable in ConfigMap):**
    - Starting values: `T_go = 70.0`, `T_no = 50.0`, `floor = 1.5`.
    - Floor check applies **only to the first five dimensions** (`demand_pain`, `competition`, `differentiation`, `feasibility`, `risk`), excluding `learning`.
    - `score < T_no` -> `NO-GO`; `score >= T_go` AND $\min(s_1 \dots s_5) \ge \text{floor}$ -> `GO`; otherwise -> `PIVOT` (naming `weakest_dimension`).
@@ -174,7 +174,7 @@ Local machine has 8 CPU cores and no NVIDIA GPU:
 - **External Free GPU Training:** `jobs/finetune/colab_finetune.ipynb` / `train_lora.py` on **Google Colab (T4) or Kaggle (P100/T4)** using `Qwen/Qwen2.5-1.5B-Instruct` + QLoRA (`peft`, `trl`), merged & quantized to **GGUF Q4_K_M** (~1.0 GB), published as a release artifact (not committed to Git).
 - **CPU Serving (`services/scoring_model`):** `llama-cpp-python` CPU server behind `POST /score` with schema validation, 1 retry, and logged hosted-LLM fallback.
 
-### 5.5 Frontend Screen Map (M1 — 20 Screens)
+### 5.5 Frontend Screen Map (M1 - 20 Screens)
 1. Landing (`/`) | 2. Register (`/register`) | 3. Login (`/login`) | 4. Onboarding (`/onboarding`) | 5. Profile Editor (`/profile`) | 6. Main Dashboard (`/dashboard`) | 7. Discover Workspace (`/discover`) | 8. Live Agent Activity (stream panel) | 9. Generated Idea Results (`/discover/results/:runId`) | 10. Validate Workspace (`/validate`) | 11. Clarification Interface (`/runs/:id/clarify`) | 12. Verdict Card (`/ideas/:id`) | 13. Evidence Viewer (drawer) | 14. Challenge Interface (drawer/tab) | 15. What-If Interface (panel/tab) | 16. Idea History (`/ideas`) | 17. Idea Comparison (`/compare`) | 18. Run History (`/runs`) | 19. Observability Dashboard (`/observability`) | 20. Settings (`/settings`).
 
 ---
@@ -246,7 +246,7 @@ flowchart TB
 
 ---
 
-## 8. CI/CD Pipeline (M14 — GitHub Actions + Jenkins)
+## 8. CI/CD Pipeline (M14 - GitHub Actions + Jenkins)
 
 ```mermaid
 flowchart LR

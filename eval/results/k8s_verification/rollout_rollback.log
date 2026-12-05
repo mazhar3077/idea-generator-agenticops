@@ -1,0 +1,22 @@
+=== Rollout and Rollback Demo (idea-validator/deployment/verdict-engine) ===
+Original image: idea-verdict-engine:9f959f7
+deployment.apps/verdict-engine 
+REVISION  CHANGE-CAUSE
+1         <none>
+
+--- Triggering faulty release (bad-release-tag) ---
+deployment.apps/verdict-engine image updated
+--- Pods during failed rollout (maxUnavailable=0 preserves ready replica) ---
+NAME                             READY   STATUS             RESTARTS   AGE   IP               NODE                     NOMINATED NODE   READINESS GATES
+verdict-engine-76f6fbd97-r8cvd   0/1     ImagePullBackOff   0          10s   192.168.199.16   idea-k8s-control-plane   <none>           <none>
+verdict-engine-b4bf8c796-bkj88   1/1     Running            0          33s   192.168.199.10   idea-k8s-control-plane   <none>           <none>
+--- Rolling back via kubectl rollout undo ---
+deployment.apps/verdict-engine rolled back
+Waiting for deployment "verdict-engine" rollout to finish: 1 old replicas are pending termination...
+deployment "verdict-engine" successfully rolled out
+Restored image: idea-verdict-engine:9f959f7
+NAME                             READY   STATUS        RESTARTS   AGE   IP               NODE                     NOMINATED NODE   READINESS GATES
+verdict-engine-76f6fbd97-r8cvd   0/1     Terminating   0          11s   192.168.199.16   idea-k8s-control-plane   <none>           <none>
+verdict-engine-b4bf8c796-bkj88   1/1     Running       0          34s   192.168.199.10   idea-k8s-control-plane   <none>           <none>
+{"status":"ok","service":"verdict-engine"}
+Rollout and rollback verification PASSED.

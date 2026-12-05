@@ -1,0 +1,13 @@
+=== KUBECTL TOP NODES ===
+NAME                     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+idea-k8s-control-plane   254m         12%      1912Mi          24%         
+=== KUBECTL TOP PODS (idea-validator) ===
+NAME                             CPU(cores)   MEMORY(bytes)   
+gateway-748d74c76c-ffjnv         1m           247Mi           
+postgres-0                       7m           31Mi            
+profile-cache-68c96bbcdb-9zm64   1m           70Mi            
+redis-0                          4m           3Mi             
+scouts-6474945b6c-whfsp          1m           50Mi            
+tool-layer-5f9c69ccdc-l9w4d      1m           50Mi            
+ui-679977499f-pbn72              1m           3Mi             
+verdict-engine-b4bf8c796-bkj88   13m          47Mi            
