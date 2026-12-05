@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import gc
+import inspect
 import json
 import random
 import shutil
@@ -78,6 +80,11 @@ def run_qlora_training(
     exp_name = str((experiment_override or {}).get("name", "default"))
     out_dir = (Path(output_root) / exp_name) if output_root else Path(t_cfg["output_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
+    best_adapter_dir = out_dir / "best_adapter"
+    metrics_file = out_dir / "train_metrics.json"
+    if metrics_file.exists() and (best_adapter_dir / "adapter_config.json").exists():
+        return dict(json.loads(metrics_file.read_text(encoding="utf-8")))
+
     ddir = Path(data_dir)
 
     gpu_props = torch.cuda.get_device_properties(0)
@@ -128,49 +135,64 @@ def run_qlora_training(
     train_ds = dataset["train"].map(format_chat)
     val_ds = dataset["validation"].map(format_chat)
 
-    sft_args = SFTConfig(
-        output_dir=str(out_dir),
-        num_train_epochs=int(t_cfg["num_train_epochs"]),
-        per_device_train_batch_size=int(t_cfg["per_device_train_batch_size"]),
-        per_device_eval_batch_size=int(t_cfg.get("per_device_eval_batch_size", 4)),
-        gradient_accumulation_steps=int(t_cfg["gradient_accumulation_steps"]),
-        gradient_checkpointing=bool(t_cfg.get("gradient_checkpointing", True)),
-        optim=str(t_cfg.get("optim", "paged_adamw_8bit")),
-        learning_rate=float(t_cfg["learning_rate"]),
-        lr_scheduler_type=str(t_cfg["lr_scheduler_type"]),
-        warmup_ratio=float(t_cfg["warmup_ratio"]),
-        eval_strategy=str(t_cfg.get("eval_strategy", "steps")),
-        eval_steps=int(t_cfg.get("eval_steps", 10)),
-        save_strategy=str(t_cfg.get("save_strategy", "steps")),
-        save_steps=int(t_cfg.get("save_steps", 10)),
-        save_total_limit=int(t_cfg.get("save_total_limit", 2)),
-        load_best_model_at_end=bool(t_cfg.get("load_best_model_at_end", True)),
-        metric_for_best_model=str(t_cfg.get("metric_for_best_model", "eval_loss")),
-        greater_is_better=False,
-        logging_steps=int(t_cfg.get("logging_steps", 5)),
-        seed=seed,
-        fp16=True,
-        max_seq_length=int(t_cfg["max_seq_length"]),
-        dataset_text_field="text",
-        report_to="none",
-    )
+    sft_params = inspect.signature(SFTConfig.__init__).parameters
+    sft_kwargs: dict[str, Any] = {
+        "output_dir": str(out_dir),
+        "num_train_epochs": int(t_cfg["num_train_epochs"]),
+        "per_device_train_batch_size": int(t_cfg["per_device_train_batch_size"]),
+        "per_device_eval_batch_size": int(t_cfg.get("per_device_eval_batch_size", 4)),
+        "gradient_accumulation_steps": int(t_cfg["gradient_accumulation_steps"]),
+        "gradient_checkpointing": bool(t_cfg.get("gradient_checkpointing", True)),
+        "optim": str(t_cfg.get("optim", "paged_adamw_8bit")),
+        "learning_rate": float(t_cfg["learning_rate"]),
+        "lr_scheduler_type": str(t_cfg["lr_scheduler_type"]),
+        "eval_strategy": str(t_cfg.get("eval_strategy", "steps")),
+        "eval_steps": int(t_cfg.get("eval_steps", 10)),
+        "save_strategy": str(t_cfg.get("save_strategy", "steps")),
+        "save_steps": int(t_cfg.get("save_steps", 10)),
+        "save_total_limit": int(t_cfg.get("save_total_limit", 2)),
+        "load_best_model_at_end": bool(t_cfg.get("load_best_model_at_end", True)),
+        "metric_for_best_model": str(t_cfg.get("metric_for_best_model", "eval_loss")),
+        "greater_is_better": False,
+        "logging_steps": int(t_cfg.get("logging_steps", 5)),
+        "seed": seed,
+        "fp16": True,
+        "report_to": "none",
+    }
+    if "warmup_ratio" in sft_params:
+        sft_kwargs["warmup_ratio"] = float(t_cfg["warmup_ratio"])
+    if "max_seq_length" in sft_params:
+        sft_kwargs["max_seq_length"] = int(t_cfg["max_seq_length"])
+    elif "max_length" in sft_params:
+        sft_kwargs["max_length"] = int(t_cfg["max_seq_length"])
+    if "dataset_text_field" in sft_params:
+        sft_kwargs["dataset_text_field"] = "text"
+
+    sft_args = SFTConfig(**sft_kwargs)
 
     patience = int(t_cfg.get("early_stopping_patience", 3))
-    trainer = SFTTrainer(
-        model=model,
-        args=sft_args,
-        train_dataset=train_ds,
-        eval_dataset=val_ds,
-        peft_config=lora_config,
-        processing_class=tokenizer,
-        callbacks=[EarlyStoppingCallback(early_stopping_patience=patience)],
-    )
+    trainer_params = inspect.signature(SFTTrainer.__init__).parameters
+    trainer_kwargs: dict[str, Any] = {
+        "model": model,
+        "args": sft_args,
+        "train_dataset": train_ds,
+        "eval_dataset": val_ds,
+        "peft_config": lora_config,
+        "callbacks": [EarlyStoppingCallback(early_stopping_patience=patience)],
+    }
+    if "processing_class" in trainer_params:
+        trainer_kwargs["processing_class"] = tokenizer
+    else:
+        trainer_kwargs["tokenizer"] = tokenizer
+    if "dataset_text_field" in trainer_params and "dataset_text_field" not in sft_kwargs:
+        trainer_kwargs["dataset_text_field"] = "text"
+
+    trainer = SFTTrainer(**trainer_kwargs)
 
     resume_ckpt = _find_latest_checkpoint(out_dir)
     train_res = trainer.train(resume_from_checkpoint=resume_ckpt)
     val_metrics = trainer.evaluate()
 
-    best_adapter_dir = out_dir / "best_adapter"
     trainer.save_model(str(best_adapter_dir))
     tokenizer.save_pretrained(str(best_adapter_dir))
 
@@ -195,7 +217,11 @@ def run_qlora_training(
             "bitsandbytes": bitsandbytes.__version__,
         },
     }
-    (out_dir / "train_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    metrics_file.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    del trainer, model
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     return metrics
 
 
