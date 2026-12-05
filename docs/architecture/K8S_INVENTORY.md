@@ -8,19 +8,20 @@
 
 ---
 
-## 1. Stateless Deployments & Services
+## 1. Stateless Deployments & Services (14 Deployments)
 
 | K8s Deployment & Service | Module | Image | Probes | Scaling / Special Policy |
 |---|---|---|---|---|
 | `ui` | M1 (Web UI) | `idea-ui:<sha>` | `/health`, `/ready` (`8080`) | Ingress path `/` |
-| `gateway` | M1 + M2 | `idea-gateway:<sha>` | `/health`, `/ready` (`8000`) | **HPA** (`minReplicas: 1`, `maxReplicas: 4`, CPU target 70%), Ingress `/api` |
+| `gateway` | M1 (API Gateway) | `idea-gateway:<sha>` | `/health`, `/ready` (`8000`) | **HPA** (`minReplicas: 1`, `maxReplicas: 4`, CPU target 70%), Ingress `/api` |
+| `profile-cache` | M2 (Data & Cache) | `idea-profile-cache:<sha>` | `/health`, `/ready` (`8000`) | Connects to `postgres` & `redis` |
 | `orchestrator` | M3 | `idea-orchestrator:<sha>` | `/health`, `/ready` (`8000`) | Internal ClusterIP only |
 | `scouts` | M4 | `idea-scouts:<sha>` | `/health`, `/ready` (`8000`) | On-demand scouting; egress allowed ONLY to `tool-layer` |
 | `tool-layer` | M5 | `idea-tool-layer:<sha>` | `/health`, `/ready` (`8000`) | **Sole pod with external HTTPS egress** in `NetworkPolicy` |
 | `knowledge-base` | M6 | `idea-knowledge-base:<sha>` | `/health`, `/ready` (`8000`) | Connects to `qdrant` & `postgres` |
 | `niche-analyst` | M7 | `idea-niche-analyst:<sha>` | `/health`, `/ready` (`8000`) | Reads KB & writes niche series |
-| `ideation` | M8 | `idea-ideation:<sha>` | `/health`, `/ready` (`8000`) | Separate Deployment from M9 (`validators`) |
-| `validators` | M9 | `idea-validators:<sha>` | `/health`, `/ready` (`8000`) | Separate Deployment from M8 (`ideation`); calls M10 & M6 |
+| `ideation` | M8 | `idea-ideation:<sha>` | `/health`, `/ready` (`8000`) | Dedicated Deployment (separate from M9) |
+| `validators` | M9 | `idea-validators:<sha>` | `/health`, `/ready` (`8000`) | Dedicated Deployment (separate from M8); calls M10 & M6 |
 | `scoring-model` | M10 | `idea-scoring-model:<sha>` | `/health`, `/ready` (`8000`) | Mounts `model-weights-pvc` (GGUF Q4_K_M) |
 | `verdict-engine` | M11 | `idea-verdict-engine:<sha>` | `/health`, `/ready` (`8000`) | Mounts `ConfigMap/verdict-config` |
 | `critic` | M12 | `idea-critic:<sha>` | `/health`, `/ready` (`8000`) | Internal ClusterIP only |
@@ -56,11 +57,12 @@
 
 ---
 
-## 4. ConfigMaps, Secrets, Ingress & NetworkPolicies
+## 4. Platform Control-Plane Resources (M14)
 
 | Resource | Manifest Directory | Contents / Rules |
 |---|---|---|
-| `ConfigMap/verdict-config` | `k8s/configmaps/` | Weights (`startup`, `portfolio`, `course_project`), `T_go`, `T_no`, `floor`, `team_efficiency`, `confidence_threshold` |
+| `Namespace/idea-validator` | `k8s/namespace.yaml` | Target isolated project namespace |
+| `ConfigMap/verdict-config` | `k8s/configmaps/` | Weights (`startup`, `portfolio`, `course_project`), `T_go`, `T_no`, `floor`, `team_coordination_factor` (`0.75`), `confidence_threshold` |
 | `ConfigMap/rubrics-config` | `k8s/configmaps/` | Versioned rubric references (`demand_pain@v1`..`learning@v1`) |
 | `ConfigMap/budgets-config` | `k8s/configmaps/` | Per-run limits (`max_tokens`, `max_pages`, `max_steps`, `max_cost_usd`) |
 | `ConfigMap/app-config` | `k8s/configmaps/` | Internal service URLs + runtime `API_BASE_URL` for `ui` |
@@ -68,5 +70,5 @@
 | `Ingress/idea-ingress` | `k8s/ingress/` | Single external entry point routing `/` -> `ui:8080` and `/api` -> `gateway:8000` |
 | `NetworkPolicy/default-deny-egress` | `k8s/network-policies/` | Denies all egress in `idea-validator` by default |
 | `NetworkPolicy/allow-dns` | `k8s/network-policies/` | Allows UDP/TCP `53` to `kube-dns` / `coredns` |
-| `NetworkPolicy/allow-internal` | `k8s/network-policies/` | Allows pod-to-pod traffic strictly within `idea-validator` (e.g., `ui` -> `gateway` only; services -> `gateway`/`orchestrator`/`kb`/`postgres`/`redis`/`qdrant`) |
+| `NetworkPolicy/allow-internal` | `k8s/network-policies/` | Allows pod-to-pod traffic strictly within `idea-validator` |
 | `NetworkPolicy/allow-tool-layer-egress` | `k8s/network-policies/` | Allows TCP `443` external internet egress **ONLY** for pods matching `app: tool-layer` (M5) |

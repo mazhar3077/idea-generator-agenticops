@@ -7,10 +7,10 @@
 
 ## 1. Repository Deliverables
 
-- [ ] **GitHub Repository Link:** Accessible to markers (`public` at submission or authorized access), containing all source code, Dockerfiles, `.github/workflows/`, `Jenkinsfile`, `k8s/`, `rubrics/`, `prompts/`, `config/`, `schemas/`, `jobs/finetune/`, `eval/`, and tests.
+- [ ] **GitHub Repository Link:** Accessible to markers (authorized private access or `public` only with explicit user permission), containing all source code, Dockerfiles, `.github/workflows/`, `Jenkinsfile`, `k8s/`, `rubrics/`, `prompts/`, `config/`, `schemas/`, `jobs/finetune/`, `eval/`, and tests.
 - [ ] **Protected `main` & Git Workflow:**
-  - [ ] `Adnan3974` accepted collaborator invite (`write` permission).
-  - [ ] Branch protection / ruleset enabled on `main` (via GitHub Student Pro or Public visibility) and verified by failed direct-push test.
+  - [ ] `Adnan3974` accepted collaborator invite (`write` permission) and verified active collaborator.
+  - [ ] Branch protection / ruleset enabled on `main` (via GitHub Student Developer Pack Pro while private, or public only with explicit user permission) and verified by failed direct-push test.
   - [ ] Meaningful PRs with conventional commits and 2-member peer reviews.
   - [ ] 1 intentional merge conflict resolved via PR (`EV-GH-02`).
 - [ ] **README & Operations Guides:**
@@ -20,7 +20,7 @@
 
 ## 2. Core System & Technical Gates
 
-- [ ] **One Deployable Unit Per Module (17 Custom Dockerfiles):** All M1–M13 + M6i + M10t + Migrations + Evaluation have independent multi-stage, non-root, SHA-tagged Dockerfiles (`docs/architecture/DOCKER_INVENTORY.md`).
+- [ ] **One Deployable Unit Per Module (18 Custom Dockerfiles):** All M1–M13 + M6i + M10t + Migrations + Evaluation have independent multi-stage, non-root, SHA-tagged Dockerfiles (`docs/architecture/DOCKER_INVENTORY.md`).
 - [ ] **M1 Web UI & Gateway:** All 20 screens functional, runtime `API_BASE_URL` configurable, JWT auth, rate limits, SSE live agent stream, all 16 public endpoints implemented & tested.
 - [ ] **M2 Data & Cache:** Postgres schema + Alembic migrations; Redis cache keys include `idea_version`, `profile_version`, `rubric_version`, `engine_config_version`, `kb_collection_version`.
 - [ ] **M3–M5 Discovery & Tool Layer:** State machines (`Discover` <= 3 debate rounds, `Validate` with clarifying questions); >= 3 official sources via M5 only; prompt-injection sanitizer + `robots.txt` + allow-list + rate limits.
