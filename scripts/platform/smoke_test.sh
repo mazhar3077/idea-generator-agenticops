@@ -26,11 +26,12 @@ payload = {
     'version': 1,
     'run_id': 'smoke_run_01',
     'profile': {
+        'user_id': 'smoke_user',
         'skills': ['python', 'fastapi'],
         'hours_per_week': 12,
         'weeks_available': 8,
         'team_size': 1,
-        'compute': 'cpu',
+        'compute': 'laptop',
         'goal': 'portfolio',
         'interests': ['devtools'],
         'preferred_niche': 'devtools'
@@ -46,8 +47,8 @@ payload = {
     'unique_sources': 3,
     'unique_platforms': 2,
     'estimated_effort_hours': 40.0,
-    'risk_blocker': False,
-    'duplicate_product': False,
+    'risk_blocker': None,
+    'duplicate_product': None,
     'rubrics_bundle_version': 'r1-63f0eb'
 }
 req = urllib.request.Request(
