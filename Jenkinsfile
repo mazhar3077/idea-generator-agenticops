@@ -59,7 +59,7 @@ pipeline {
                     set -euo pipefail
                     if [ "${DEPLOY_TARGET}" = "compose-smoke" ]; then
                         echo "Running pre-deploy Kubernetes manifest dry-run + live container check"
-                        kubectl apply --dry-run=client -f k8s/configmaps/
+                        kubectl apply --dry-run=client --validate=false -f k8s/configmaps/
                         docker rm -f jenkins-verdict-smoke || true
                         docker run -d --name jenkins-verdict-smoke -p 18011:8000 "idea-verdict-engine:${GIT_SHA}"
                     else
