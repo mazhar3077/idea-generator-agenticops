@@ -20,8 +20,8 @@
 - [x] **M7–M9 Multi-Agent Pipeline:** Niche clustering & monthly trends (`M7`); Ideator/Gap/Skeptic/Critic (`M8`); 4 parallel scoring agents producing all 6 dimensions (`M9`) with strict `evidence_id` citation & abstention.
 - [ ] **M10 & M10t Scoring Model:** 396 idea-split JSONL examples built & validated; M10 GGUF CPU service + retry + fallback tested; **>= 60 genuinely human-checked examples (`0` currently) and Colab QLoRA training/3-way eval run remain pending**.
 - [x] **M11 Deterministic Verdict Engine:** Zero LLM calls; all 4 hard gates, weighted score, confidence gate, floor on first 5 dims, 14-run sensitivity, challenge penalty, what-if `v2`, ConfigMap-driven.
-- [x] **M12 & M13 Guardrails & AgenticOps:** Claim verification, injection defense, per-run budgets, JSONL trace store + replay CLI, prompt/rubric registry, drift report, `/metrics`.
-- [ ] **M14 Platform & Eval:** `pr-checks.yml` & foundational K8s manifests created; Jenkins, live K8s cluster verification, NetworkPolicy curl proof, and labelled verdict eval/tuning scheduled for Phases 5–7.
+- [x] **M12 & M13 Guardrails & AgenticOps:** Claim verification, injection resistance, per-run budgets, JSONL trace store + offline deterministic replay (`eval/results/sample_trace_replay.json`), versioned prompt/rubric registry, full evaluation harness (`eval/results/full_eval_report.json`), verdict tuning before/after confusion matrices (`eval/results/verdict_tuning.json`, agreement `0.70`, false-GO `0.0`), post-ingestion drift report, `/metrics` + live Observability dashboard (`docs/screenshots/ops_dashboard.png`).
+- [ ] **M14 Platform & Final Docs:** GitHub Actions, Jenkins, full Kubernetes cluster deployment, Calico NetworkPolicy test, `kubectl top`, `kubectl rollout undo`, Design Decision Records, signed Contributions table, and Final PDF Report scheduled for Phases 6-7.
 
 ## 3. Documentation, Report & Evidence Deliverables
 

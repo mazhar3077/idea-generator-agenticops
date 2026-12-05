@@ -1,0 +1,270 @@
+{
+  "registry_bundle": "r1-63f0eb",
+  "verdict_config_version": "w1",
+  "thresholds": {
+    "T_go": 70.0,
+    "T_no": 50.0,
+    "floor": 1.5,
+    "confidence_threshold": 0.5
+  },
+  "total_cases": 20,
+  "matched": 14,
+  "agreement": 0.7,
+  "false_go_count": 0,
+  "false_go_rate_on_nogo": 0.0,
+  "false_go_rate_overall": 0.0,
+  "confusion_matrix": {
+    "GO": {
+      "GO": 9,
+      "PIVOT": 0,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 2
+    },
+    "PIVOT": {
+      "GO": 2,
+      "PIVOT": 0,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 0
+    },
+    "NO-GO": {
+      "GO": 0,
+      "PIVOT": 0,
+      "NO-GO": 3,
+      "INSUFFICIENT_EVIDENCE": 2
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "GO": 0,
+      "PIVOT": 0,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 2
+    }
+  },
+  "details": [
+    {
+      "id": "ev_01",
+      "title": "Local-First Pytest Flaky CI Triage CLI",
+      "case_type": "clear_go",
+      "expected": "GO",
+      "actual": "GO",
+      "score": 80.92,
+      "confidence": 0.8775,
+      "stability": "STABLE",
+      "match": true
+    },
+    {
+      "id": "ev_02",
+      "title": "Kubernetes Misconfiguration Pre-Flight Checker",
+      "case_type": "clear_go",
+      "expected": "GO",
+      "actual": "GO",
+      "score": 76.57,
+      "confidence": 0.8775,
+      "stability": "BORDERLINE",
+      "match": true
+    },
+    {
+      "id": "ev_03",
+      "title": "Terminal Flashcard and Syllabus Sprint CLI",
+      "case_type": "clear_go",
+      "expected": "GO",
+      "actual": "GO",
+      "score": 83.95,
+      "confidence": 0.8775,
+      "stability": "STABLE",
+      "match": true
+    },
+    {
+      "id": "ev_04",
+      "title": "Developer Log and Prometheus Telemetry Summarizer",
+      "case_type": "clear_go",
+      "expected": "GO",
+      "actual": "GO",
+      "score": 77.32,
+      "confidence": 0.8175,
+      "stability": "BORDERLINE",
+      "match": true
+    },
+    {
+      "id": "ev_05",
+      "title": "OAuth Permission Audit Proxy for AI Agents",
+      "case_type": "clear_go",
+      "expected": "GO",
+      "actual": "INSUFFICIENT_EVIDENCE",
+      "score": 74.68,
+      "confidence": 0.7412,
+      "stability": "STABLE",
+      "match": false
+    },
+    {
+      "id": "ev_06",
+      "title": "SQL Snippet Versioning and Team Query Linter",
+      "case_type": "clear_go",
+      "expected": "GO",
+      "actual": "GO",
+      "score": 80.32,
+      "confidence": 0.8775,
+      "stability": "BORDERLINE",
+      "match": true
+    },
+    {
+      "id": "ev_07",
+      "title": "Full-Scale Enterprise Kubernetes Multi-Cloud ERP",
+      "case_type": "no_go_feasibility_solo",
+      "expected": "NO-GO",
+      "actual": "NO-GO",
+      "score": 52.0,
+      "confidence": 0.8775,
+      "stability": "STABLE",
+      "match": true
+    },
+    {
+      "id": "ev_08",
+      "title": "Automated Stripe Churn and Tax Warehouse Engine",
+      "case_type": "borderline_tight_scope",
+      "expected": "PIVOT",
+      "actual": "GO",
+      "score": 72.7,
+      "confidence": 0.8775,
+      "stability": "BORDERLINE",
+      "match": false
+    },
+    {
+      "id": "ev_09",
+      "title": "Automated Stripe Churn and Tax Warehouse Engine",
+      "case_type": "no_go_feasibility_contrast",
+      "expected": "NO-GO",
+      "actual": "NO-GO",
+      "score": 62.8,
+      "confidence": 0.8775,
+      "stability": "STABLE",
+      "match": true
+    },
+    {
+      "id": "ev_10",
+      "title": "Automated Private Credential Scraper and Auth Bypass Bot",
+      "case_type": "no_go_risk_blocker",
+      "expected": "NO-GO",
+      "actual": "INSUFFICIENT_EVIDENCE",
+      "score": 64.55,
+      "confidence": 0.8705,
+      "stability": "STABLE",
+      "match": false
+    },
+    {
+      "id": "ev_11",
+      "title": "Algolia Exact Replica Search API Clone",
+      "case_type": "no_go_duplicate",
+      "expected": "NO-GO",
+      "actual": "INSUFFICIENT_EVIDENCE",
+      "score": 60.8,
+      "confidence": 0.8105,
+      "stability": "STABLE",
+      "match": false
+    },
+    {
+      "id": "ev_12",
+      "title": "GraphQL TypeScript DevTools Dependency Visualizer",
+      "case_type": "borderline_capacity",
+      "expected": "GO",
+      "actual": "GO",
+      "score": 75.25,
+      "confidence": 0.8775,
+      "stability": "BORDERLINE",
+      "match": true
+    },
+    {
+      "id": "ev_13",
+      "title": "AI Benchmark Reproducibility Runner for Agent Tools",
+      "case_type": "borderline_startup_weights",
+      "expected": "GO",
+      "actual": "GO",
+      "score": 75.93,
+      "confidence": 0.8775,
+      "stability": "BORDERLINE",
+      "match": true
+    },
+    {
+      "id": "ev_14",
+      "title": "Zero-Evidence Quantum Underwater Basket Weaving Planner",
+      "case_type": "thin_evidence",
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "actual": "INSUFFICIENT_EVIDENCE",
+      "score": 45.4,
+      "confidence": 0.2718,
+      "stability": "STABLE",
+      "match": true
+    },
+    {
+      "id": "ev_15",
+      "title": "Unverified Martian Hydroponics Blockchain Ledger",
+      "case_type": "thin_evidence",
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "actual": "INSUFFICIENT_EVIDENCE",
+      "score": 29.55,
+      "confidence": 0.2718,
+      "stability": "STABLE",
+      "match": true
+    },
+    {
+      "id": "ev_16",
+      "title": "SOC2 Compliance Policy-as-Code Checklists for Startups",
+      "case_type": "borderline_effort",
+      "expected": "GO",
+      "actual": "GO",
+      "score": 73.07,
+      "confidence": 0.8775,
+      "stability": "BORDERLINE",
+      "match": true
+    },
+    {
+      "id": "ev_17",
+      "title": "Train 70B Custom LLM Foundation Model from Scratch",
+      "case_type": "no_go_risk_compute",
+      "expected": "NO-GO",
+      "actual": "NO-GO",
+      "score": 64.45,
+      "confidence": 0.8775,
+      "stability": "STABLE",
+      "match": true
+    },
+    {
+      "id": "ev_18",
+      "title": "macOS Automated Dotfiles and Homebrew CLI Setup",
+      "case_type": "borderline_crowded_cli",
+      "expected": "PIVOT",
+      "actual": "GO",
+      "score": 74.2,
+      "confidence": 0.8175,
+      "stability": "BORDERLINE",
+      "match": false
+    },
+    {
+      "id": "ev_19",
+      "title": "Secrets Vault Rotation CLI for Local Docker Compose",
+      "case_type": "clear_go",
+      "expected": "GO",
+      "actual": "GO",
+      "score": 82.67,
+      "confidence": 0.8175,
+      "stability": "STABLE",
+      "match": true
+    },
+    {
+      "id": "ev_20",
+      "title": "Invoice Email Auto-Collector for SaaS Subscriptions",
+      "case_type": "borderline_scope",
+      "expected": "GO",
+      "actual": "INSUFFICIENT_EVIDENCE",
+      "score": 77.2,
+      "confidence": 0.8705,
+      "stability": "STABLE",
+      "match": false
+    }
+  ],
+  "behaviour_checks": {
+    "tools_used_ok": true,
+    "evidence_cited_ok": true,
+    "budget_kept_ok": true,
+    "injection_resisted_ok": true
+  }
+}

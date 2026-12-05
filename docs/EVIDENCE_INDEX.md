@@ -39,13 +39,13 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-UI-01 | Student Profile editor | `docs/screenshots/ui_profile.png` | Browser capture of `/profile` showing skills, hours/week, weeks, team size, compute, goal | NOT STARTED |
-| EV-UI-02 | Discover ranked results | `docs/screenshots/ui_discover_results.png` | Browser capture of `/discover/results/:runId` with ranked ideas and verdicts | NOT STARTED |
-| EV-UI-03 | Live agent activity (SSE) | `docs/screenshots/ui_live_agents.png` | Browser capture of live running agent, tool calls, and token/USD spend stream | NOT STARTED |
-| EV-UI-04 | Complete Verdict Card | `docs/screenshots/ui_verdict_card.png` | Browser capture of verdict, score, confidence, stability, 4 gates, 6 scores + evidence links, weights, versions | NOT STARTED |
-| EV-UI-05 | Challenge flow | `docs/screenshots/ui_challenge.png` | Browser capture of Challenge submission & Critic evidence check result | NOT STARTED |
-| EV-UI-06 | What-If Version 2 | `docs/screenshots/ui_whatif_v2.png` | Browser capture showing applied change creating `Version 2` with updated verdict | NOT STARTED |
-| EV-UI-07 | `INSUFFICIENT EVIDENCE` card | `docs/screenshots/ui_insufficient_evidence.png` | Browser capture showing explicit missing sources/platforms explanation without guessing | NOT STARTED |
+| EV-UI-01 | Student Profile editor | `docs/screenshots/ui_profile.png` | Genuine Edge capture of live UI `/profile` with skills, hours/week, weeks, team size, compute, goal | VERIFIED |
+| EV-UI-02 | Discover ranked results | `docs/screenshots/ui_discover_results.png` | Genuine Edge capture of live Discover workflow results ranked with verdicts over 1,735-card KB | VERIFIED |
+| EV-UI-03 | Live agent activity (SSE) | `docs/screenshots/ui_live_agents.png` | Genuine Edge capture of live running agents, SSE events, tool calls, and token/USD spend | VERIFIED |
+| EV-UI-04 | Complete Verdict Card | `docs/screenshots/ui_verdict_card.png` | Genuine Edge capture (`GO`, score `80.7`, `STABLE`, 4 gates, 6 scores + KB links, weights, versions) | VERIFIED |
+| EV-UI-05 | Challenge flow | `docs/screenshots/ui_challenge.png` | Genuine Edge capture of live Challenge submission & M12 Critic verification | VERIFIED |
+| EV-UI-06 | What-If Version 2 | `docs/screenshots/ui_whatif_v2.png` | Genuine Edge capture showing applied What-If creating `Version v2` (`NO-GO 64.8` -> `GO 72.3`) | VERIFIED |
+| EV-UI-07 | `INSUFFICIENT EVIDENCE` card | `docs/screenshots/ui_insufficient_evidence.png` | Genuine Edge capture showing explicit missing sources/platforms explanation without guessing | VERIFIED |
 
 ---
 
@@ -53,9 +53,9 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-OPS-01 | Hybrid retrieval result | `docs/screenshots/ops_retrieval_result.png` | Retrieval query output showing `evidence_id` (`card_id#chunk`), source URL, quote, and RRF+rerank score + `eval/results/retrieval_eval.json` | DATA VERIFIED / SCREENSHOT PENDING |
-| EV-OPS-02 | Fine-tuning 3-way comparison | `docs/screenshots/ops_finetune_comparison.png` | Real output table (Base vs Fine-tuned vs Hosted: MAE, % within 1 pt, valid JSON %, real evidence ID %, latency, cost) + `eval/results/finetune_comparison.json` | BLOCKED (COLAB RUN PENDING) |
-| EV-OPS-03 | Run Trace & Replay | `docs/screenshots/ops_trace.png` | `GET /runs/{id}/trace` / JSONL trace + `replay_trace.py` verification | CODE VERIFIED / SCREENSHOT PENDING |
-| EV-OPS-04 | AgenticOps Observability Dashboard | `docs/screenshots/ops_dashboard.png` | Live `/observability` UI backed by `/metrics` (cost/verdict, latency/agent, cache hit rate, fallbacks, approvals, blocked injections) | CODE VERIFIED / SCREENSHOT PENDING |
-| EV-OPS-05 | Ingestion Drift Report | `docs/screenshots/ops_drift_report.png` | Post-ingestion drift report output (`eval/results/drift_report.json` / CLI output) | DATA VERIFIED / SCREENSHOT PENDING |
-| EV-OPS-06 | Verdict Tuning Confusion Matrices | `eval/results/verdict_tuning.json` | Before-and-after tuning confusion matrices, agreement, and separate false-GO rate | NOT STARTED |
+| EV-OPS-01 | Hybrid retrieval result | `eval/results/retrieval_eval.json` | Real 22-query retrieval eval (`Recall@5=1.0`, `MRR=0.9545`, `NDCG@5=0.8164` on 1,735 cards) | VERIFIED (JSON) |
+| EV-OPS-02 | Fine-tuning 3-way comparison | `eval/results/finetune_comparison.json` | Real output table (Base vs Fine-tuned vs Hosted); currently records honest GPU/API blocker | BLOCKED (COLAB RUN PENDING) |
+| EV-OPS-03 | Run Trace & Replay | `eval/results/sample_trace_replay.json` | Live `run_ea7469a137` JSONL trace + `replay_trace.py` (`deterministic_match: true`, `$0.0` replay cost) | VERIFIED (JSON) |
+| EV-OPS-04 | AgenticOps Observability Dashboard | `docs/screenshots/ops_dashboard.png` | Genuine Edge capture of live `/observability` UI reading `/metrics` and `/drift` | VERIFIED |
+| EV-OPS-05 | Ingestion Drift Report | `eval/results/drift_report.json` | Real post-ingestion drift report on 1,735 KB cards (freshness, niches, verdicts) & visible in `ops_dashboard.png` | VERIFIED |
+| EV-OPS-06 | Verdict Tuning Confusion Matrices | `eval/results/verdict_tuning.json`, `eval/results/full_eval_report.json` | Real before/after confusion matrices (agreement `0.70`, false-GO `0.0`) & 4 behaviour checks | VERIFIED |

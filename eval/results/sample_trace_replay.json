@@ -1,0 +1,17 @@
+{
+  "run_id": "run_ea7469a137",
+  "steps_replayed": 5,
+  "agents": [
+    "critic_guardrail",
+    "knowledge_base",
+    "validation_agents",
+    "critic",
+    "verdict_engine"
+  ],
+  "recorded_verdict_summary": "Verdict=GO (80.7, STABLE)",
+  "replayed_verdict_summary": "Verdict=GO (80.7, STABLE)",
+  "deterministic_match": true,
+  "replay_llm_cost_usd": 0.0,
+  "original_cost_usd": 0.0008,
+  "original_tokens": 920
+}
