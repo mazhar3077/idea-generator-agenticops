@@ -103,7 +103,7 @@ class KnowledgeBaseService:
         self.collection_name = COLLECTION_NAME
         self.kb_collection_version = os.getenv("KB_COLLECTION_VERSION", "kb@v1")
         self.snapshot_path = Path(
-            snapshot_path or os.getenv("KB_SNAPSHOT_PATH", "data/snapshots/kb_cards.jsonl")
+            str(snapshot_path or os.getenv("KB_SNAPSHOT_PATH") or "data/snapshots/kb_cards.jsonl")
         )
 
         if in_memory:
@@ -113,7 +113,7 @@ class KnowledgeBaseService:
             if url:
                 self.client = QdrantClient(url=url)
             else:
-                path = Path(qdrant_path or os.getenv("QDRANT_PATH", "data/qdrant"))
+                path = Path(str(qdrant_path or os.getenv("QDRANT_PATH") or "data/qdrant"))
                 path.mkdir(parents=True, exist_ok=True)
                 try:
                     self.client = QdrantClient(path=str(path))
