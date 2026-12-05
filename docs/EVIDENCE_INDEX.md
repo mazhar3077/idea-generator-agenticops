@@ -10,8 +10,8 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 |---|---|---|---|---|
 | EV-GH-01 | Protected `main` + PR with required checks | `docs/screenshots/github_branch_protection_pr.png` | GitHub Settings -> Branch protection / Ruleset (requires Pro or Public repo) + open PR showing required status checks | NOT STARTED |
 | EV-GH-02 | Intentional merge-conflict PR resolved | `docs/screenshots/github_merge_conflict_pr.png` | Two branches editing the same file lines, conflict resolved cleanly in PR and merged | NOT STARTED |
-| EV-GH-03 | Green GitHub Actions PR run | `docs/screenshots/github_actions_green.png` | All `pr-checks.yml` jobs green on PR | NOT STARTED |
-| EV-GH-04 | Failing GitHub Actions PR run | `docs/screenshots/github_actions_failing.png` | Intentional failing check (e.g., lint/test/retrieval gate) caught on PR before fix | NOT STARTED |
+| EV-GH-03 | Green GitHub Actions PR run | `eval/results/platform_ci_evidence.json` | All 21 `pr-checks.yml` jobs green on PR #2 (run `47527935129`) | VERIFIED (CI LOG) |
+| EV-GH-04 | Failing GitHub Actions PR run | `eval/results/platform_ci_evidence.json` | Real Trivy CRITICAL CVE failure on PR #2 (run `47519817274` before CVE fix) + PR #1 `47507418608` | VERIFIED (CI LOG) |
 
 ---
 
@@ -19,8 +19,8 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-JK-01 | Green Jenkins pipeline run | `docs/screenshots/jenkins_green.png` | Jenkins Stage View showing Checkout -> Build/SHA Tag -> Push -> Deploy -> Smoke -> Eval green | NOT STARTED |
-| EV-JK-02 | Failing Jenkins pipeline run | `docs/screenshots/jenkins_failing.png` | Jenkins run halted on failed smoke test / eval regression (`Pipeline failed, nothing promoted`) | NOT STARTED |
+| EV-JK-01 | Green Jenkins pipeline run | `Jenkinsfile`, `scripts/platform/` | `Jenkinsfile` & scripts tested statically; live Jenkins server UI blocked locally (no Docker Desktop / Java 17+) | BLOCKED (LOCAL RUNTIME) |
+| EV-JK-02 | Failing Jenkins pipeline run | `Jenkinsfile`, `scripts/platform/check_eval.sh` | `post { failure }` gate implemented; live Jenkins run blocked locally | BLOCKED (LOCAL RUNTIME) |
 
 ---
 
@@ -28,10 +28,10 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-K8S-01 | All pods running in `idea-validator` | `docs/screenshots/k8s_all_pods.png` | `kubectl get pods,svc,pvc -n idea-validator` showing all module pods `Running` & `Ready` | NOT STARTED |
-| EV-K8S-02 | Rolling update & rollback (`rollout undo`) | `docs/screenshots/k8s_rollout_rollback.png` | `kubectl rollout status`, bad release failing readiness, `kubectl rollout undo`, restored healthy revision | NOT STARTED |
-| EV-K8S-03 | NetworkPolicy enforcement test | `docs/screenshots/k8s_network_policy.png` | Non-M5 pod blocked reaching external HTTPS (`curl` timeout/fail) AND M5 `tool-layer` pod succeeding | NOT STARTED |
-| EV-K8S-04 | Resource measurements (`kubectl top`) | `docs/screenshots/k8s_kubectl_top.png` | `kubectl top pods -n idea-validator` matching Config/Deployment `requests` & `limits` | NOT STARTED |
+| EV-K8S-01 | All pods running in `idea-validator` | `eval/results/k8s_verification/cluster_state.log` | Real `kind` v0.27.0 + Calico CNI run `47527935229`: StatefulSets, `db-migrate`, and 6 core pods Running/Ready | VERIFIED (CI LOG) |
+| EV-K8S-02 | Rolling update & rollback (`rollout undo`) | `eval/results/k8s_verification/rollout_rollback.log` | Faulty image `ImagePullBackOff` kept `1/1 Running` (`maxUnavailable: 0`); `kubectl rollout undo` restored healthy revision | VERIFIED (CI LOG) |
+| EV-K8S-03 | NetworkPolicy enforcement test | `eval/results/k8s_verification/network_policy.log` | Calico CNI: `verdict-engine` external HTTPS timed out; internal `/health` 200; `tool-layer` external HTTPS 200 | VERIFIED (CI LOG) |
+| EV-K8S-04 | Resource measurements (`kubectl top`) | `eval/results/k8s_verification/cluster_state.log` | `metrics-server` absent in bare `kind` (`Metrics API not available`); requests/limits set on all manifests | BLOCKED (NO METRICS-SERVER) |
 
 ---
 

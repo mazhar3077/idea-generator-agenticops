@@ -9,7 +9,7 @@
 
 - [x] **GitHub Collaborator (`Adnan3974`):** Verified active collaborator (`write` role).
 - [ ] **GitHub Repository Link & Branch Protection:** Private repo active (`mazhar3077/idea-generator-agenticops`); `main` branch protection blocked on Free private tier (`HTTP 403`) pending Student Pro; intentional merge-conflict PR (`EV-GH-02`) scheduled for final CI/platform phase.
-- [ ] **README & Operations Guides:** Root `README.md`, `k8s/README.md`, `.env.example` (partial; final commands updated in final phase).
+- [ ] **README & Operations Guides:** `k8s/README.md` completed; root `README.md` final walkthrough scheduled for Phase 7.
 
 ## 2. Core System & Technical Gates
 
@@ -21,7 +21,7 @@
 - [ ] **M10 & M10t Scoring Model:** 396 idea-split JSONL examples built & validated; M10 GGUF CPU service + retry + fallback tested; **>= 60 genuinely human-checked examples (`0` currently) and Colab QLoRA training/3-way eval run remain pending**.
 - [x] **M11 Deterministic Verdict Engine:** Zero LLM calls; all 4 hard gates, weighted score, confidence gate, floor on first 5 dims, 14-run sensitivity, challenge penalty, what-if `v2`, ConfigMap-driven.
 - [x] **M12 & M13 Guardrails & AgenticOps:** Claim verification, injection resistance, per-run budgets, JSONL trace store + offline deterministic replay (`eval/results/sample_trace_replay.json`), versioned prompt/rubric registry, full evaluation harness (`eval/results/full_eval_report.json`), verdict tuning before/after confusion matrices (`eval/results/verdict_tuning.json`, agreement `0.70`, false-GO `0.0`), post-ingestion drift report, `/metrics` + live Observability dashboard (`docs/screenshots/ops_dashboard.png`).
-- [ ] **M14 Platform & Final Docs:** GitHub Actions, Jenkins, full Kubernetes cluster deployment, Calico NetworkPolicy test, `kubectl top`, `kubectl rollout undo`, Design Decision Records, signed Contributions table, and Final PDF Report scheduled for Phases 6-7.
+- [ ] **M14 Platform & Final Docs:** GitHub Actions (`47527935129` 21/21 green, `47519817274` Trivy fail), `Jenkinsfile` + platform scripts, and real `kind`+Calico Kubernetes deployment (`47527935229`: Postgres/Redis/db-migrate/6 core pods/NetworkPolicy/`rollout undo`) verified; live Jenkins UI (`no Docker/Java 17+`), `kubectl top` (`no metrics-server`), intentional merge-conflict PR, and Phase 7 docs/PDF report remain pending.
 
 ## 3. Documentation, Report & Evidence Deliverables
 
