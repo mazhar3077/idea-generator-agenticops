@@ -24,6 +24,7 @@ def validate_finetune_dataset(
 
     errors: list[str] = []
     seen_example_ids: set[str] = set()
+    seen_prompts: set[str] = set()
     split_ideas: dict[str, set[str]] = {"train": set(), "val": set(), "test": set()}
     dims_seen: set[str] = set()
     score_levels_seen: set[int] = set()
@@ -55,6 +56,13 @@ def validate_finetune_dataset(
             if [m.get("role") for m in msgs] != ["system", "user", "assistant"]:
                 errors.append(f"{split}:{idx} invalid chat message roles")
                 continue
+            u_text = str(msgs[1].get("content", ""))
+            if u_text in seen_prompts:
+                errors.append(f"{split}:{idx} duplicate user prompt")
+            seen_prompts.add(u_text)
+            for leak in ("go_strong", "no_go_risk_clone", "pivot_floor", "insufficient_abstain"):
+                if leak in u_text.lower().replace(" ", "_"):
+                    errors.append(f"{split}:{idx} archetype label leakage in prompt: {leak}")
 
             try:
                 ans = json.loads(msgs[2]["content"])

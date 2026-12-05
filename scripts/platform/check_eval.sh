@@ -2,12 +2,13 @@
 set -euo pipefail
 
 BASELINE="${BASELINE_EVAL:-eval/results/full_eval_report.json}"
+MIN_AGREEMENT="${EVAL_MIN_AGREEMENT:-0.70}"
 CURRENT="/tmp/nightly_eval_report.json"
 
 python -m jobs.evaluation.src.run_eval \
   --labelled eval/verdicts/labelled_ideas.jsonl \
   --out "$CURRENT" \
-  --min-agreement 0.70
+  --min-agreement "$MIN_AGREEMENT"
 
 python - "$BASELINE" "$CURRENT" <<'PY'
 import json

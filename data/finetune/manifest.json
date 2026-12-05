@@ -1,5 +1,5 @@
 {
-  "dataset_version": "ft@v1",
+  "dataset_version": "ft@v2",
   "total_examples": 396,
   "total_ideas": 66,
   "splits": {
@@ -12,6 +12,7 @@
     "val": 9,
     "test": 11
   },
+  "duplicates_removed": 0,
   "human_review_sheet_rows": 72,
   "human_checked_count": 0
 }

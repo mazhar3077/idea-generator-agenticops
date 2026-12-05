@@ -1,0 +1,12 @@
+{
+  "dataset_version": "ft@v2",
+  "label_leakage_removed": true,
+  "kb_grounded_retrieval": true,
+  "excluded_eval_titles_count": 19,
+  "duplicates_removed": 0,
+  "review_sheet_composition": {
+    "test_rows": 66,
+    "val_rows": 6,
+    "total": 72
+  }
+}

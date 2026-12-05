@@ -111,6 +111,27 @@ jobs:
           bash scripts/platform/test_network_policy.sh | tee /tmp/k8s-evidence/network_policy.log
           bash scripts/platform/demo_rollout_rollback.sh verdict-engine | tee /tmp/k8s-evidence/rollout_rollback.log
 
+      - name: Install metrics-server and collect real kubectl top measurements
+        run: |
+          set -euo pipefail
+          kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+          kubectl patch deployment metrics-server -n kube-system --type='json' \
+            -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+          kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
+          for i in $(seq 1 24); do
+            if kubectl top pods -n idea-validator >/tmp/k8s-evidence/kubectl_top.log 2>/dev/null; then
+              echo "metrics-server ready after ${i} attempts"
+              break
+            fi
+            sleep 5
+          done
+          {
+            echo "=== KUBECTL TOP NODES ==="
+            kubectl top nodes
+            echo "=== KUBECTL TOP PODS (idea-validator) ==="
+            kubectl top pods -n idea-validator
+          } | tee /tmp/k8s-evidence/kubectl_top.log
+
       - name: Collect live Kubernetes cluster state
         if: always()
         run: |
@@ -120,8 +141,8 @@ jobs:
             kubectl get all,pvc,netpol,hpa,ingress -n idea-validator -o wide
             echo "=== EVENTS ==="
             kubectl get events -n idea-validator --sort-by=.lastTimestamp | tail -n 30
-            echo "=== RESOURCES ==="
-            kubectl top pods -n idea-validator 2>&1 || echo "metrics-server absent in kind; pod resource requests/limits configured on all deployments"
+            echo "=== KUBECTL TOP PODS ==="
+            kubectl top pods -n idea-validator 2>&1 || true
           } | tee /tmp/k8s-evidence/cluster_state.log
 
       - uses: actions/upload-artifact@v4

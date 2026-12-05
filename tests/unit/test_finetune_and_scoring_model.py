@@ -61,12 +61,20 @@ def test_eval_metrics_calculation() -> None:
         {"score": 3.0, "abstained": False},
         {"score": 4.0, "abstained": False},
     ]
-    res = compute_eval_metrics(preds, truths, {"card_1"}, [12.0, 15.0, 10.0], [0.0, 0.0, 0.0])
+    res = compute_eval_metrics(
+        preds,
+        truths,
+        {"card_1"},
+        [12.0, 15.0, 10.0],
+        [0.0, 0.0, 0.0],
+        dimensions=["demand_pain", "risk", "competition"],
+    )
     assert res["evaluated_examples"] == 3
     assert res["json_validity_rate"] == round(2 / 3, 4)
     assert res["within_1_pt_acc"] == round(1 / 3, 4)
     assert res["evidence_id_validity_rate"] == 0.5
     assert res["mae"] == 1.75
+    assert "demand_pain" in res["per_dimension"]
     assert len(res["failure_cases"]) >= 1
 
 
