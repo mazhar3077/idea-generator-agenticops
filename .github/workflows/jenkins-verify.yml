@@ -63,6 +63,12 @@ jobs:
           instance.save()
 
           def job = instance.createProject(WorkflowJob, "idea-validator")
+          job.addProperty(new hudson.model.ParametersDefinitionProperty(
+            new hudson.model.StringParameterDefinition("BUILD_SCOPE", "core", ""),
+            new hudson.model.StringParameterDefinition("DEPLOY_TARGET", "compose-smoke", ""),
+            new hudson.model.StringParameterDefinition("PUSH_DRY_RUN", "1", ""),
+            new hudson.model.StringParameterDefinition("EVAL_MIN_AGREEMENT", "0.70", "")
+          ))
           def repoPath = System.getenv("GITHUB_WORKSPACE")
           def scm = new GitSCM("file://" + repoPath)
           scm.branches = [new BranchSpec("*/jenkins-target")]
