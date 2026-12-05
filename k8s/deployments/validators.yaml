@@ -20,6 +20,9 @@ spec:
           image: idea-validators:sha-placeholder
           ports:
             - containerPort: 8000
+          env:
+            - name: SCORING_MODEL_URL
+              value: http://scoring-model:8000
           readinessProbe:
             httpGet:
               path: /ready

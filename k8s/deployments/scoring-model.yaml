@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scoring-model
+  namespace: idea-validator
+  labels:
+    app: scoring-model
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: scoring-model
+  template:
+    metadata:
+      labels:
+        app: scoring-model
+    spec:
+      containers:
+        - name: scoring-model
+          image: idea-scoring-model:sha-placeholder
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scoring-model
+  namespace: idea-validator
+spec:
+  selector:
+    app: scoring-model
+  ports:
+    - port: 8000
+      targetPort: 8000

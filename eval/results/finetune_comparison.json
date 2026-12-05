@@ -1,0 +1,21 @@
+{
+  "test_examples": 66,
+  "test_ideas": 11,
+  "models": {
+    "base": {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "status": "BLOCKED_NO_LOCAL_GPU",
+      "reason": "No CUDA GPU locally; run eval_models.py inside Google Colab (T4) or Kaggle GPU."
+    },
+    "finetuned": {
+      "model": "models/qwen2.5-1.5b-scorer-merged",
+      "status": "PENDING_COLAB_TRAINING",
+      "reason": "Fine-tuned weights not present locally; train via jobs/finetune/colab_finetune.ipynb."
+    },
+    "hosted": {
+      "model": "gpt-4o-mini",
+      "status": "BLOCKED_NO_API_KEY",
+      "reason": "OPENAI_API_KEY not configured in environment."
+    }
+  }
+}

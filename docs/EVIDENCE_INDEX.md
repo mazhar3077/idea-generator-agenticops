@@ -53,9 +53,9 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-OPS-01 | Hybrid retrieval result | `docs/screenshots/ops_retrieval_result.png` | Retrieval query output showing `evidence_id` (`card_id#chunk`), source URL, quote, and RRF+rerank score + `eval/results/retrieval_eval.json` | NOT STARTED |
-| EV-OPS-02 | Fine-tuning 3-way comparison | `docs/screenshots/ops_finetune_comparison.png` | Real output table (Base vs Fine-tuned vs Hosted: MAE, % within 1 pt, valid JSON %, real evidence ID %, latency, cost) + `eval/results/finetune_comparison.json` | NOT STARTED |
-| EV-OPS-03 | Run Trace & Replay | `docs/screenshots/ops_trace.png` | `GET /runs/{id}/trace` / JSONL trace + `replay_trace.py` verification | NOT STARTED |
-| EV-OPS-04 | AgenticOps Observability Dashboard | `docs/screenshots/ops_dashboard.png` | Live `/observability` UI backed by `/metrics` (cost/verdict, latency/agent, cache hit rate, fallbacks, approvals, blocked injections) | NOT STARTED |
-| EV-OPS-05 | Ingestion Drift Report | `docs/screenshots/ops_drift_report.png` | Post-ingestion drift report output (`eval/results/drift_report.json` / CLI output) | NOT STARTED |
+| EV-OPS-01 | Hybrid retrieval result | `docs/screenshots/ops_retrieval_result.png` | Retrieval query output showing `evidence_id` (`card_id#chunk`), source URL, quote, and RRF+rerank score + `eval/results/retrieval_eval.json` | DATA VERIFIED / SCREENSHOT PENDING |
+| EV-OPS-02 | Fine-tuning 3-way comparison | `docs/screenshots/ops_finetune_comparison.png` | Real output table (Base vs Fine-tuned vs Hosted: MAE, % within 1 pt, valid JSON %, real evidence ID %, latency, cost) + `eval/results/finetune_comparison.json` | BLOCKED (COLAB RUN PENDING) |
+| EV-OPS-03 | Run Trace & Replay | `docs/screenshots/ops_trace.png` | `GET /runs/{id}/trace` / JSONL trace + `replay_trace.py` verification | CODE VERIFIED / SCREENSHOT PENDING |
+| EV-OPS-04 | AgenticOps Observability Dashboard | `docs/screenshots/ops_dashboard.png` | Live `/observability` UI backed by `/metrics` (cost/verdict, latency/agent, cache hit rate, fallbacks, approvals, blocked injections) | CODE VERIFIED / SCREENSHOT PENDING |
+| EV-OPS-05 | Ingestion Drift Report | `docs/screenshots/ops_drift_report.png` | Post-ingestion drift report output (`eval/results/drift_report.json` / CLI output) | DATA VERIFIED / SCREENSHOT PENDING |
 | EV-OPS-06 | Verdict Tuning Confusion Matrices | `eval/results/verdict_tuning.json` | Before-and-after tuning confusion matrices, agreement, and separate false-GO rate | NOT STARTED |

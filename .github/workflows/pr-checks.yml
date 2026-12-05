@@ -69,6 +69,10 @@ jobs:
             dockerfile: services/agenticops/Dockerfile
           - name: evaluation
             dockerfile: jobs/evaluation/Dockerfile
+          - name: scoring-model
+            dockerfile: services/scoring_model/Dockerfile
+          - name: finetune
+            dockerfile: jobs/finetune/Dockerfile
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f ${{ matrix.dockerfile }} -t idea-${{ matrix.name }}:${{ github.sha }} .

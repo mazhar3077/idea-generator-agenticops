@@ -1,0 +1,39 @@
+"""M10t QLoRA fine-tuning configuration for Qwen2.5-1.5B-Instruct."""
+
+model_name: "Qwen/Qwen2.5-1.5B-Instruct"
+dataset_version: "ft@v1"
+seed: 42
+split_ratios:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+qlora:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.05
+  max_seq_length: 1024
+  save_strategy: "epoch"
+  logging_steps: 10
+  output_dir: "models/qwen2.5-1.5b-scorer-lora"
+  merged_dir: "models/qwen2.5-1.5b-scorer-merged"
+  gguf_quant: "Q4_K_M"
