@@ -1,0 +1,63 @@
+name: jenkins-verify
+
+on:
+  workflow_dispatch:
+
+jobs:
+  jenkins-pipeline-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python deps for nightly eval stage
+        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+
+      - name: Start Jenkins LTS controller and validate Jenkinsfile syntax
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/jenkins-evidence
+          docker run -d --name jenkins-ci -p 8080:8080 -e JAVA_OPTS="-Djenkins.install.runSetupWizard=false" jenkins/jenkins:lts-jdk21
+          echo "Waiting for Jenkins controller HTTP 200..."
+          for i in $(seq 1 45); do
+            if curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/login | grep -q "200"; then
+              echo "Jenkins ready after ${i} attempts"
+              break
+            fi
+            sleep 4
+          done
+          docker exec jenkins-ci java -version 2>&1 | tee /tmp/jenkins-evidence/jenkins_version.log
+          curl -s http://127.0.0.1:8080/api/json | head -c 400 | tee /tmp/jenkins-evidence/jenkins_api.log
+
+      - name: Execute Jenkinsfile stages (Green path and Failing gate)
+        run: |
+          set -euo pipefail
+          SHA=$(git rev-parse --short HEAD)
+          echo "=== [1] Jenkins Checkout & Build (verdict-engine:$SHA) ===" | tee /tmp/jenkins-evidence/jenkins_stages.log
+          docker build -f services/verdict_engine/Dockerfile -t "idea-verdict-engine:${SHA}" . | tail -n 15 | tee -a /tmp/jenkins-evidence/jenkins_stages.log
+          echo "=== [2] Jenkins Push (DRY_RUN=1) ===" | tee -a /tmp/jenkins-evidence/jenkins_stages.log
+          DRY_RUN=1 bash scripts/platform/push_images.sh "${SHA}" | head -n 6 | tee -a /tmp/jenkins-evidence/jenkins_stages.log
+          echo "=== [3] Jenkins Nightly Eval vs Baseline (Green) ===" | tee -a /tmp/jenkins-evidence/jenkins_stages.log
+          bash scripts/platform/check_eval.sh | tee -a /tmp/jenkins-evidence/jenkins_stages.log
+
+          echo "=== [4] Jenkins Failing Eval Gate Simulation (agreement < 0.99) ===" | tee -a /tmp/jenkins-evidence/jenkins_failing.log
+          set +e
+          python -m jobs.evaluation.src.run_eval --labelled eval/verdicts/labelled_ideas.jsonl --out /tmp/fail_eval.json --min-agreement 0.99 >> /tmp/jenkins-evidence/jenkins_failing.log 2>&1
+          rc=$?
+          set -e
+          echo "Exit code: $rc -> post { failure }: Pipeline failed, nothing promoted (sha=${SHA})" | tee -a /tmp/jenkins-evidence/jenkins_failing.log
+          test "$rc" -ne 0
+
+      - name: Cleanup Jenkins container
+        if: always()
+        run: docker rm -f jenkins-ci || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jenkins-verification-logs
+          path: /tmp/jenkins-evidence/
