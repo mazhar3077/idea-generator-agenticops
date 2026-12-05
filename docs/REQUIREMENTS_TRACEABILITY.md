@@ -1,0 +1,191 @@
+# Requirements Traceability Matrix — Idea Generator with GO / NO-GO
+
+**Course:** CS4032 Software Construction and Development  
+**Authoritative Specifications:** `Semester_Project_Description.pdf`, `Semester_Project_Guide.pdf`  
+**Status Legend:** `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `IMPLEMENTED` | `TESTED` | `VERIFIED`
+
+> Note: A requirement is marked `VERIFIED` only when execution evidence (passing tests, command logs, or screenshots) exists after final implementation.
+
+---
+
+## 1. User Capabilities (U1–U10)
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| U1 | Sign up, log in, and save/edit a student profile (skills, hours, weeks, team size, compute, goal, interests, niche); profile changes later recommendations | M1, M2 | `services/ui/src/pages/{Login,Register,Onboarding,Profile}.tsx`, `services/gateway/src/routes/{auth,profile}.py`, `services/gateway/src/services/`, `services/gateway/src/repositories/` | `tests/unit/test_auth_profile.py`, `tests/integration/test_profile_cache.py`, `tests/e2e/test_user_flows.py` | NOT STARTED | — |
+| U2 | Ask for ideas in a niche or in general (Discover); returns ranked list of ideas, each with verdict and short reason | M1, M3, M6, M7, M8, M9, M11 | `services/ui/src/pages/Discover.tsx`, `services/gateway/src/routes/workflows.py`, `services/orchestrator/src/discover.py`, `services/ideation/` | `tests/integration/test_discover_flow.py`, `tests/e2e/test_discover_e2e.py` | NOT STARTED | — |
+| U3 | Watch the agents work live (running agent, tool calls, and spend in real time) | M1, M3, M13 | `services/ui/src/components/LiveAgentActivity.tsx`, `services/gateway/src/routes/runs.py` (`GET /runs/{id}/events` SSE), `services/orchestrator/src/events.py` | `tests/integration/test_sse_events.py`, `tests/e2e/test_live_progress.py` | NOT STARTED | — |
+| U4 | Approve or decline an expensive deep search; system states cost and waits before going over budget | M1, M3, M12, M13 | `services/ui/src/components/BudgetApprovalModal.tsx`, `services/gateway/src/routes/runs.py` (`POST /runs/{id}/approve`), `services/orchestrator/src/budget.py` | `tests/unit/test_budget_enforcement.py`, `tests/integration/test_approval_gate.py` | NOT STARTED | — |
+| U5 | Submit own idea (Validate) and answer only clarifying questions that materially change the result, then receive verdict card | M1, M3, M6, M9, M10, M11 | `services/ui/src/pages/Validate.tsx`, `services/ui/src/components/ClarificationPrompt.tsx`, `services/gateway/src/routes/runs.py` (`POST /runs/{id}/answer`), `services/orchestrator/src/validate.py` | `tests/integration/test_validate_flow.py`, `tests/e2e/test_validate_e2e.py` | NOT STARTED | — |
+| U6 | Read a verdict card showing verdict, score, confidence, stability, 4 gates, 6 scores with evidence links, weights, weakest dimension, what-would-make-GO, versions | M1, M11 | `services/ui/src/components/VerdictCard.tsx`, `services/ui/src/components/EvidenceViewer.tsx`, `services/verdict_engine/src/engine.py` | `services/ui/src/components/__tests__/VerdictCard.test.tsx`, `tests/e2e/test_verdict_card.py` | NOT STARTED | — |
+| U7 | Ask "what would make this GO?"; concrete changes proposed and applying one re-runs affected stages giving version 2 | M1, M2, M3, M9, M11 | `services/ui/src/components/WhatIfPanel.tsx`, `services/gateway/src/routes/ideas.py` (`POST /ideas/{id}/whatif`), `services/verdict_engine/src/whatif.py` | `tests/unit/test_whatif.py`, `tests/integration/test_idea_versioning.py`, `tests/e2e/test_whatif_e2e.py` | NOT STARTED | — |
+| U8 | Press "Challenge" on a claim; critic re-checks against evidence and defends or removes it (adjusting score/confidence) | M1, M8, M11, M12 | `services/ui/src/components/ChallengeDrawer.tsx`, `services/gateway/src/routes/ideas.py` (`POST /ideas/{id}/challenge`), `services/critic/src/checker.py`, `services/verdict_engine/src/challenge.py` | `tests/unit/test_challenge.py`, `tests/integration/test_critic_challenge.py`, `tests/e2e/test_challenge_e2e.py` | NOT STARTED | — |
+| U9 | Compare ideas and see history; list past ideas and versions and compare two ideas on all six dimensions | M1, M2 | `services/ui/src/pages/{IdeaHistory,IdeaCompare,RunHistory}.tsx`, `services/gateway/src/routes/ideas.py` (`GET /ideas`, `GET /ideas/{id}/versions`, `GET /compare`) | `tests/integration/test_history_compare.py`, `tests/e2e/test_compare_e2e.py` | NOT STARTED | — |
+| U10 | See why a verdict is `INSUFFICIENT EVIDENCE`; card states what was missing and does not guess | M1, M9, M11 | `services/ui/src/components/InsufficientEvidenceBanner.tsx`, `services/verdict_engine/src/gates.py` | `tests/unit/test_verdict_gates.py`, `tests/e2e/test_insufficient_evidence.py` | NOT STARTED | — |
+
+---
+
+## 2. System Modules (M1–M14, M6i, M10t)
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| M1 | Web UI and API Gateway: sole entry point, configurable runtime API URL, auth, rate limits, input validation, SSE/WebSocket progress, all public endpoints, `/health`, `/ready` | M1 | `services/ui/`, `services/gateway/` | `services/ui` Vitest component tests, `tests/contract/test_gateway_api.py`, `tests/integration/test_gateway_orchestrator.py` | NOT STARTED | — |
+| M2 | Profile, Session and Cache: Postgres (users, profiles, ideas, versions, verdicts, dimension_scores, approvals, traces_index, conversations), Redis cache keys with profile/idea/rubric/engine/evidence versions, layered routes/services/repositories, migrations | M2 | `services/gateway/src/{routes,services,repositories}/`, `services/gateway/migrations/` (Alembic), `k8s/statefulsets/{postgres,redis}.yaml` | `tests/unit/test_cache_keys.py`, `tests/integration/test_db_migrations.py`, `tests/integration/test_cache_invalidation.py` | NOT STARTED | — |
+| M3 | Orchestrator: Discover & Validate state machines, parallel agent execution, retries, timeouts, error recovery, budget enforcement, approval checkpoints, cancellation, partial re-run, step-level tracing | M3 | `services/orchestrator/` | `tests/unit/test_orchestrator_state_machine.py`, `tests/integration/test_orchestrator_agents.py`, `tests/behaviour/test_tool_timeout.py` | NOT STARTED | — |
+| M4 | Scout Agents: collect from >= 3 permitted official APIs (HN Firebase, GitHub REST, Reddit/YC OSS/Product Hunt), per-source rate limits, backoff retries, caching, CronJob + on-demand, source attribution, deduplication, internet only via M5 | M4 | `services/scouts/` | `tests/unit/test_scouts.py`, `tests/behaviour/test_empty_source.py`, `tests/integration/test_scouts_via_m5.py` | NOT STARTED | — |
+| M5 | Tool Layer: single controlled internet exit, domain allow-list, connectors, rate limits, `robots.txt` check, request cache, retry/timeout, HTML/prompt-injection sanitizer, error logging, NetworkPolicy egress only from M5 | M5 | `services/tool_layer/`, `k8s/network-policies/` | `tests/unit/test_tool_layer_sanitizer.py`, `tests/behaviour/test_poisoned_page.py`, `scripts/test_network_policy.sh` | NOT STARTED | — |
+| M6 | Knowledge Base (RAG): searchable idea cards & evidence chunks, hybrid search (vector + keyword) + reranking, date/source/niche filters, card/chunk citations, freshness & coverage tracking, >= 20 hand-written retrieval eval queries | M6 | `services/knowledge_base/`, `eval/retrieval/` | `tests/unit/test_retrieval.py`, `tests/integration/test_kb_vector_store.py`, `eval/retrieval/test_retrieval_quality.py` | NOT STARTED | — |
+| M6i | Ingestion Jobs: fetch, validate, normalize, dedupe, convert to cards, chunk, embed, store metadata, index vectors, stats, snapshots, >= 1,500 cards from >= 3 sources, K8s Job & CronJob | M6i | `jobs/ingestion/`, `k8s/jobs/`, `k8s/cronjobs/` | `tests/unit/test_ingestion_dedupe.py`, `tests/integration/test_ingestion_repeatability.py` | NOT STARTED | — |
+| M7 | Niche and Trend Analyst: cluster cards into named niches, monthly time series, trend direction (rising/flat/saturated), market gaps & opportunities feeding M8 and M9 | M7 | `services/niche_analyst/` | `tests/unit/test_niche_trends.py`, `tests/integration/test_analyst_kb.py` | NOT STARTED | — |
+| M8 | Idea Generator Agents: Ideator, Gap Analyst, Skeptic, Critic debate loop (<= 3 rounds), evidence-backed objections drop weak ideas, survivors cite gap evidence | M8 | `services/ideation/` | `tests/unit/test_debate_loop.py`, `tests/integration/test_ideation_flow.py` | NOT STARTED | — |
+| M9 | Validation Agents: 4 parallel scoring agents covering all 6 dimensions (0–5 score, 0–1 confidence, evidence IDs, computed features, explanation, rubric/model version), abstain on insufficient evidence, structured JSON schema validation | M9 | `services/validators/` | `tests/unit/test_validators_schema.py`, `tests/integration/test_parallel_scorers.py`, `tests/behaviour/test_invalid_scorer_json.py` | NOT STARTED | — |
+| M10 | Scoring Model: open 1B–3B model fine-tuned with LoRA/QLoRA in separate container (`POST /score`, `/health`, `/ready`), structured JSON, evidence-aware, schema validation, 1 retry then fallback to hosted model with logging | M10 | `services/scoring_model/` | `tests/unit/test_scoring_model_fallback.py`, `tests/contract/test_scoring_api.py` | NOT STARTED | — |
+| M10t | Fine-Tuning Pipeline: >= 300 examples across 6 dimensions & all score levels, >= 60 genuinely human-checked, JSONL chat format, split by idea (not row), never train on eval set, scripts & comparison table (base vs fine-tuned vs hosted) + failure case | M10t | `jobs/finetune/`, `eval/finetune/`, `models/README.md` | `tests/unit/test_dataset_builder.py`, `jobs/finetune/validate_dataset.py`, `jobs/finetune/eval_models.py` | NOT STARTED | — |
+| M11 | Deterministic Verdict Engine: plain code (no LLM), 4 hard gates, 6-dim weighted score (0–100), configurable thresholds/weights/floors in K8s ConfigMap, confidence formula, sensitivity (`BORDERLINE`), challenge adjustments, what-if & versioning | M11 | `services/verdict_engine/`, `config/verdict_config.yaml`, `k8s/configmaps/` | `tests/unit/test_verdict_engine.py`, `tests/unit/test_verdict_gates.py`, `tests/unit/test_sensitivity_whatif.py` | NOT STARTED | — |
+| M12 | Critic and Guardrails: claim verification against evidence IDs, prompt injection defense (untrusted fetched text is data), input validation rail, budget approval gate, unsupported claim rejection, guardrail logging | M12 | `services/critic/` | `tests/unit/test_guardrails.py`, `tests/behaviour/test_poisoned_page.py`, `tests/integration/test_claim_check.py` | NOT STARTED | — |
+| M13 | AgenticOps: JSONL + DB tracing under `run_id`, trace API, deterministic trace replay, budget caps, versioned prompt & rubric registry, evaluation harness (K8s Job & Jenkins), drift reports, Prometheus/JSON `/metrics` + dashboard | M13 | `services/agenticops/`, `jobs/evaluation/`, `rubrics/`, `prompts/`, `scripts/agenticops/` | `tests/unit/test_tracing_budgets.py`, `tests/integration/test_trace_replay.py`, `tests/unit/test_drift_report.py` | NOT STARTED | — |
+| M14 | Platform: GitHub repo with protected `main`, PRs + required checks, intentional merge conflict PR, GitHub Actions, Jenkinsfile, multi-stage non-root Docker images (>= 6 distinct, SHA-tagged), full Kubernetes deployment (`idea-validator`) with NetworkPolicy, probes, `kubectl top` limits, rollout & rollback | M14 | `.github/workflows/`, `Jenkinsfile`, `docker/`, `k8s/` | CI workflow checks, `scripts/smoke_test.sh`, `scripts/test_network_policy.sh`, rollout/rollback verification | NOT STARTED | — |
+
+---
+
+## 3. Discover Workflow (Steps 1–8, Figure 2)
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| DISC-1 | Step 1 Request: Student sends profile and optional niche wish | M1, M2, M3 | `services/gateway/src/routes/workflows.py`, `services/orchestrator/src/discover.py` | `tests/integration/test_discover_flow.py` | NOT STARTED | — |
+| DISC-2 | Step 2 Niches: Pick fitting niches and trends from KB | M7, M6 | `services/niche_analyst/src/analyzer.py`, `services/knowledge_base/src/search.py` | `tests/integration/test_analyst_kb.py` | NOT STARTED | — |
+| DISC-3 | Step 3 Ideator: Propose structured idea cards citing gap evidence | M8 | `services/ideation/src/ideator.py` | `tests/unit/test_debate_loop.py` | NOT STARTED | — |
+| DISC-4 | Step 4 Gap Analyst: Add user complaints, missing features, supporting evidence | M8, M6 | `services/ideation/src/gap_analyst.py` | `tests/unit/test_debate_loop.py` | NOT STARTED | — |
+| DISC-5 | Step 5 Skeptic: Argue against each idea using retrieved evidence | M8 | `services/ideation/src/skeptic.py` | `tests/unit/test_debate_loop.py` | NOT STARTED | — |
+| DISC-6 | Step 6 Critic: Keep only evidence-backed objections; drop defeated ideas; max 3 debate rounds | M12, M8 | `services/critic/src/checker.py`, `services/ideation/src/debate.py` | `tests/unit/test_debate_loop.py` | NOT STARTED | — |
+| DISC-7 | Step 7 Validate: Surviving ideas pass through Validate workflow (4 scorers + M11 verdict) | M9, M10, M11 | `services/orchestrator/src/discover.py` -> `validate.py` | `tests/integration/test_discover_flow.py` | NOT STARTED | — |
+| DISC-8 | Step 8 Result: Return ranked ideas with full verdict cards, traces, and cost | M1, M13 | `services/ui/src/pages/Discover.tsx`, `services/agenticops/` | `tests/e2e/test_discover_e2e.py` | NOT STARTED | — |
+
+---
+
+## 4. Validate Workflow (Steps 1–8, Figure 3)
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| VAL-1 | Step 1 Intake: Collect idea + profile; ask only clarifying questions that can materially change result | M1, M3 | `services/orchestrator/src/validate.py`, `services/orchestrator/src/clarify.py` | `tests/unit/test_clarify.py`, `tests/integration/test_validate_flow.py` | NOT STARTED | — |
+| VAL-2 | Step 2 Evidence: Retrieve KB cards; trigger on-demand M4/M5 scouting if evidence insufficient (with budget gate) | M6, M4, M5, M3 | `services/orchestrator/src/validate.py`, `services/knowledge_base/`, `services/scouts/` | `tests/integration/test_validate_flow.py` | NOT STARTED | — |
+| VAL-3 | Step 3 Scorers: Run 4 scorers in parallel, each with versioned rubric and M10 model | M9, M10 | `services/orchestrator/src/validate.py`, `services/validators/`, `services/scoring_model/` | `tests/integration/test_parallel_scorers.py` | NOT STARTED | — |
+| VAL-4 | Step 4 Features: Compute deterministic quantitative features from KB and Niche Analyst | M6, M7, M9 | `services/validators/src/features.py`, `services/knowledge_base/`, `services/niche_analyst/` | `tests/unit/test_computed_features.py` | NOT STARTED | — |
+| VAL-5 | Step 5 Verdict: Deterministic M11 gates, weights, thresholds, confidence | M11 | `services/verdict_engine/src/engine.py` | `tests/unit/test_verdict_engine.py` | NOT STARTED | — |
+| VAL-6 | Step 6 Challenge: Skeptic/Critic claim verification and evidence-backed challenge adjustment | M8, M12, M11 | `services/critic/src/checker.py`, `services/verdict_engine/src/challenge.py` | `tests/unit/test_challenge.py` | NOT STARTED | — |
+| VAL-7 | Step 7 Stability: Sensitivity (+/-20% weights, +/-1 least confident score) and what-would-make-GO | M11 | `services/verdict_engine/src/sensitivity.py`, `services/verdict_engine/src/whatif.py` | `tests/unit/test_sensitivity_whatif.py` | NOT STARTED | — |
+| VAL-8 | Step 8 Card: Save versioned idea/verdict, emit verdict card, record trace & cost | M1, M2, M13 | `services/gateway/src/repositories/`, `services/agenticops/` | `tests/e2e/test_validate_e2e.py` | NOT STARTED | — |
+
+---
+
+## 5. Six-Dimensional Scoring
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| DIM-1 | Demand and Pain (0–5, confidence 0–1, evidence_ids, features, reason, rubric/model version) | M9, M10 | `rubrics/demand_pain.yaml`, `services/validators/src/scorers/demand_pain.py` | `tests/unit/test_validators_schema.py` | NOT STARTED | — |
+| DIM-2 | Competition (0–5, higher = fewer/weaker competitors) | M9, M10 | `rubrics/competition.yaml`, `services/validators/src/scorers/competition_diff.py` | `tests/unit/test_validators_schema.py` | NOT STARTED | — |
+| DIM-3 | Differentiation (0–5, clear unaddressed gap) | M9, M10 | `rubrics/differentiation.yaml`, `services/validators/src/scorers/competition_diff.py` | `tests/unit/test_validators_schema.py` | NOT STARTED | — |
+| DIM-4 | Feasibility for this student (0–5, fits hours, skills, compute) | M9, M10 | `rubrics/feasibility.yaml`, `services/validators/src/scorers/feasibility.py` | `tests/unit/test_validators_schema.py` | NOT STARTED | — |
+| DIM-5 | Risk (0–5, higher = lower legal/privacy/safety/platform risk) | M9, M10 | `rubrics/risk.yaml`, `services/validators/src/scorers/risk.py` | `tests/unit/test_validators_schema.py` | NOT STARTED | — |
+| DIM-6 | Learning and Portfolio Value (0–5, skills & CV value for student) | M9, M10 | `rubrics/learning.yaml`, `services/validators/src/scorers/learning.py` (within 4-agent architecture) | `tests/unit/test_validators_schema.py` | NOT STARTED | — |
+| DIM-7 | Abstention rule: Scorer abstains if unable to cite valid evidence IDs | M9, M12 | `services/validators/src/base.py`, `services/critic/src/checker.py` | `tests/unit/test_abstention.py` | NOT STARTED | — |
+
+---
+
+## 6. Hard Gates and Verdict Engine (M11)
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| VER-1 | Evidence gate: >= 3 independent sources on >= 2 platforms, else `INSUFFICIENT EVIDENCE` | M11 | `services/verdict_engine/src/gates.py` | `tests/unit/test_verdict_gates.py` | NOT STARTED | — |
+| VER-2 | Feasibility gate: Estimated build effort <= student's available hours (`hours_per_week * weeks_available * team_factor`), else `NO-GO` stating hours gap | M11 | `services/verdict_engine/src/gates.py` | `tests/unit/test_verdict_gates.py` | NOT STARTED | — |
+| VER-3 | Risk gate: No legal or safety blocker, else `NO-GO` naming blocker | M11 | `services/verdict_engine/src/gates.py` | `tests/unit/test_verdict_gates.py` | NOT STARTED | — |
+| VER-4 | Duplicate gate: No existing product with same core features for same user unless Differentiation >= 3, else `NO-GO` naming product | M11 | `services/verdict_engine/src/gates.py` | `tests/unit/test_verdict_gates.py` | NOT STARTED | — |
+| VER-5 | Weighted score (0–100) using goal presets (Startup 25/20/20/15/15/5, Portfolio 15/15/15/25/10/20, Course 10/10/15/35/10/20) summing to 100 | M11 | `services/verdict_engine/src/scoring.py`, `config/verdict_config.yaml` | `tests/unit/test_verdict_engine.py` | NOT STARTED | — |
+| VER-6 | Configurable thresholds (`T_go=70`, `T_no=50`, `floor=1.5` on first 5 dimensions) in ConfigMap; tunable via eval set | M11 | `services/verdict_engine/src/engine.py`, `k8s/configmaps/verdict-config.yaml` | `tests/unit/test_verdict_engine.py` | NOT STARTED | — |
+| VER-7 | Confidence check: `0.7 * mean_dim_conf + 0.3 * min(1, sources / 5)`; `< 0.5` -> `INSUFFICIENT EVIDENCE` | M11 | `services/verdict_engine/src/engine.py` | `tests/unit/test_verdict_engine.py` | NOT STARTED | — |
+| VER-8 | Sensitivity analysis: +/- 20% per weight (redistributed proportionally) and +/- 1 on least confident score -> `BORDERLINE` if verdict flips | M11 | `services/verdict_engine/src/sensitivity.py` | `tests/unit/test_sensitivity_whatif.py` | NOT STARTED | — |
+| VER-9 | Challenge rule: Accepted evidence-backed objection lowers matching dimension by 0.5 (max 1.0) and confidence by 0.1; unsupported discarded | M11, M12 | `services/verdict_engine/src/challenge.py` | `tests/unit/test_challenge.py` | NOT STARTED | — |
+| VER-10 | What-would-make-GO + version 2 re-run + strict determinism (no LLM in M11) | M11, M2 | `services/verdict_engine/src/whatif.py` | `tests/unit/test_sensitivity_whatif.py` | NOT STARTED | — |
+
+---
+
+## 7. Knowledge Base and Ingestion (M4, M5, M6, M6i, M7)
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| KB-1 | >= 3 permitted official sources (Hacker News Firebase API, GitHub REST API, Reddit / YC OSS / Product Hunt) via M5 only | M4, M5 | `services/tool_layer/src/connectors/`, `services/scouts/src/` | `tests/unit/test_scouts.py`, `tests/integration/test_scouts_via_m5.py` | NOT STARTED | — |
+| KB-2 | M5 allow-list, per-domain rate limit, `robots.txt` check, cache, backoff retries, injection sanitizer | M5 | `services/tool_layer/src/` | `tests/unit/test_tool_layer_sanitizer.py` | NOT STARTED | — |
+| KB-3 | >= 1,500 deduplicated idea cards across >= 3 sources with local snapshot persistence & stats (added/updated/skipped/dropped) | M6i | `jobs/ingestion/src/pipeline.py`, `data/snapshots/` | `tests/unit/test_ingestion_dedupe.py`, `tests/integration/test_ingestion_repeatability.py` | NOT STARTED | — |
+| KB-4 | Hybrid retrieval (dense vector + BM25 keyword + RRF + reranker) with date/source/niche filters and preserved `evidence_id` (`card_id#chunk`) | M6 | `services/knowledge_base/src/` | `tests/unit/test_retrieval.py`, `tests/integration/test_kb_vector_store.py` | NOT STARTED | — |
+| KB-5 | Retrieval quality evaluation on >= 20 hand-written queries (Recall@5, MRR, NDCG) | M6 | `eval/retrieval/queries.jsonl`, `eval/retrieval/evaluate.py` | `eval/retrieval/test_retrieval_quality.py` | NOT STARTED | — |
+| KB-6 | Niche clustering, monthly time series, trend direction (rising/flat/saturated), market gaps | M7 | `services/niche_analyst/src/` | `tests/unit/test_niche_trends.py` | NOT STARTED | — |
+
+---
+
+## 8. Fine-Tuning (M10, M10t)
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| FT-1 | >= 300 JSONL chat-format examples from collected KB covering all 6 dimensions and 0–5 levels; split by idea (not row); disjoint from eval set | M10t | `jobs/finetune/build_dataset.py`, `eval/finetune/` | `tests/unit/test_dataset_builder.py`, `jobs/finetune/validate_dataset.py` | NOT STARTED | — |
+| FT-2 | >= 60 examples genuinely checked and corrected by humans (marked `human_checked: true`) | M10t | `jobs/finetune/review_cli.py` / `services/ui` review sheet, `data/finetune/reviewed.jsonl` | `jobs/finetune/validate_dataset.py` | BLOCKED (requires human review at Milestone 4) | — |
+| FT-3 | LoRA/QLoRA training on 1B–3B open model (e.g. Qwen2.5-1.5B-Instruct) with recorded hyperparameters, merged/quantized weights via release/registry | M10t, M10 | `jobs/finetune/train_lora.py`, `jobs/finetune/config.yaml`, `jobs/finetune/colab_notebook.ipynb` | Training run logs & checkpoints | BLOCKED (no local GPU; requires Colab/Kaggle run at Milestone 4) | — |
+| FT-4 | Model serving container (`POST /score`, `/health`, `/ready`), schema validation, 1 retry, fallback to hosted model + logging | M10 | `services/scoring_model/src/` | `tests/unit/test_scoring_model_fallback.py`, `tests/contract/test_scoring_api.py` | NOT STARTED | — |
+| FT-5 | Comparison table (Base vs Fine-Tuned vs Hosted): MAE, % within 1 pt, valid JSON rate, real evidence ID %, latency, cost/score + 1 failure case analysis | M10t | `jobs/finetune/eval_models.py`, `eval/results/finetune_comparison.json` | Real evaluation run output | NOT STARTED | — |
+
+---
+
+## 9. AgenticOps (M13, M12)
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| OPS-1 | JSONL + DB trace records for every step under `run_id` with all required fields; trace retrieval API & deterministic trace replay CLI | M13 | `services/agenticops/src/`, `scripts/agenticops/replay_trace.py` | `tests/unit/test_tracing_budgets.py`, `tests/integration/test_trace_replay.py` | NOT STARTED | — |
+| OPS-2 | Configurable per-run budgets (tokens, pages, steps, cost USD) enforced in M3 & M5 with stop/approval | M3, M5, M13 | `services/orchestrator/src/budget.py`, `config/budgets.yaml` | `tests/unit/test_budget_enforcement.py` | NOT STARTED | — |
+| OPS-3 | Versioned prompt & rubric registry; verdicts store versions; changes trigger re-evaluation | M13, M9, M11 | `rubrics/`, `prompts/`, `services/agenticops/src/registry.py` | `tests/unit/test_registry.py` | NOT STARTED | — |
+| OPS-4 | Evaluation harness (verdict agreement, confusion matrix, tool use, citations, budgets, injection resistance) as K8s Job & Jenkins stage | M13 | `jobs/evaluation/`, `k8s/jobs/eval-job.yaml` | `jobs/evaluation/run_eval.py` | NOT STARTED | — |
+| OPS-5 | Drift reports after ingestion (freshness, niche coverage, verdict distribution shift) | M13, M6i | `services/agenticops/src/drift.py`, `scripts/agenticops/drift_report.py` | `tests/unit/test_drift_report.py` | NOT STARTED | — |
+| OPS-6 | `/metrics` endpoint + Observability Dashboard (cost/verdict, latency/agent, cache hit rate, fallback rate, approvals, blocked injections) | M13, M1 | `services/agenticops/src/metrics.py`, `services/ui/src/pages/Observability.tsx` | `tests/integration/test_metrics.py` | NOT STARTED | — |
+
+---
+
+## 10. GitHub Actions and Jenkins (M14)
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| CI-1 | GitHub repository (`idea-generator-agenticops`), protected `main`, PR workflow, conventional commits, 1 intentional merge conflict resolved via PR | M14 | `.github/`, git history | GitHub branch protection & PR history | BLOCKED (git & gh CLI not installed locally; no GitHub auth detected) | — |
+| CI-2 | GitHub Actions on PR: ruff lint, mypy types, unit & verdict tests, UI component tests, retrieval quality gate, Docker builds, Trivy scan, k8s manifest validation | M14 | `.github/workflows/pr-checks.yml` | PR check runs (green + failing evidence) | NOT STARTED | — |
+| CI-3 | Jenkins pipeline: checkout, commit-SHA build & tag, push, deploy to test cluster, smoke test, nightly eval vs baseline, stop on fail, rollback support, SCM polling | M14 | `Jenkinsfile`, `scripts/push_images.sh`, `scripts/smoke_test.sh`, `scripts/check_eval.sh` | Jenkins green & failing runs | BLOCKED (Docker/Jenkins/K8s not installed locally yet) | — |
+
+---
+
+## 11. Kubernetes and NetworkPolicy (M14)
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| K8S-1 | Multi-stage non-root pinned Dockerfiles for each module (>= 6 distinct images), `.dockerignore`, SHA tags | M14 | `services/*/Dockerfile`, `jobs/*/Dockerfile`, `.dockerignore` | `docker build` & Trivy scan | NOT STARTED | — |
+| K8S-2 | Namespace `idea-validator`: Deployments, Services, StatefulSets/PVCs (Postgres, Redis, Qdrant, traces/models), ConfigMaps, Secrets, Ingress, HPA, CronJobs, Jobs | M14 | `k8s/` | `kubeconform`/`kubectl apply --dry-run`, live cluster `kubectl get all -n idea-validator` | NOT STARTED | — |
+| K8S-3 | Every service exposes `/health` and `/ready`; requests/limits set from `kubectl top` measurements | M1–M14 | `services/*/src/main.py`, `k8s/deployments/*.yaml` | Probe checks & `kubectl top pods -n idea-validator` | NOT STARTED | — |
+| K8S-4 | Default-deny egress NetworkPolicy; DNS + internal service traffic + internet egress ONLY for M5; verified via live pod test | M5, M14 | `k8s/network-policies/`, `scripts/test_network_policy.sh` | Non-M5 external curl fails; M5 external curl succeeds | NOT STARTED | — |
+| K8S-5 | Rolling update (`maxUnavailable: 0`), `kubectl rollout status`, bad release + `kubectl rollout undo` recovery | M14 | `k8s/deployments/`, `scripts/demo_rollout_rollback.sh` | Rollout/rollback logs & screenshots | NOT STARTED | — |
+
+---
+
+## 12. Evaluation and Reporting
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| EVAL-1 | Labelled evaluation dataset (clear GO, NO-GO, borderline, thin-evidence) with independent member labels; never used for fine-tuning | M11, M13 | `eval/verdicts/labelled_ideas.jsonl` | `jobs/evaluation/run_eval.py` | NOT STARTED | — |
+| EVAL-2 | Verdict tuning: before/after confusion matrix, agreement, false-GO rate tracked separately; tuned values saved in ConfigMap | M11, M13 | `eval/results/verdict_tuning.json`, `k8s/configmaps/verdict-config.yaml` | `jobs/evaluation/tune_verdict.py` | NOT STARTED | — |
+| EVAL-3 | Comprehensive test suite: unit, integration, contract, behaviour (invalid JSON, tool timeout, empty source, poisoned page), E2E | All | `tests/{unit,integration,contract,behaviour,e2e}/` | `pytest`, `vitest` | NOT STARTED | — |
+
+---
+
+## 13. Submission Requirements
+
+| Req ID | Original Requirement | Relevant Module(s) | Planned Implementation File / Directory | Planned Test Coverage | Status | Evidence |
+|---|---|---|---|---|---|---|
+| SUB-1 | Root `README.md` and `k8s/README.md` with exact executable setup, run, test, K8s, CI/CD, and demo instructions | Docs | `README.md`, `k8s/README.md` | Fresh setup walkthrough | NOT STARTED | — |
+| SUB-2 | Architecture docs (diagrams for system, Discover, Validate, DB ER, K8s, CI/CD, module table) | Docs | `docs/architecture/ARCHITECTURE.md` | Reviewed against Guide/Description | IN PROGRESS | — |
+| SUB-3 | >= 3 Design Decision Records following Guide Section 11.1 template | Docs | `docs/decisions/001-*.md`, `002-*.md`, `003-*.md` | Reviewed for real metrics | NOT STARTED | — |
+| SUB-4 | `docs/AI_USAGE_LOG.md` & `docs/CONTRIBUTIONS.md` (with 2-member table matching Git history) | Docs | `docs/AI_USAGE_LOG.md`, `docs/CONTRIBUTIONS.md` | Verified against git log | NOT STARTED | — |
+| SUB-5 | Final Report PDF (<= 10 pages excluding screenshots) covering all 12 required sections | Docs | `docs/reports/final_report.pdf` | Page count <= 10 verified | NOT STARTED | — |
+| SUB-6 | Genuine screenshot collection + index (`docs/screenshots/INDEX.md`) covering GitHub, Jenkins, K8s, App UI, RAG & AgenticOps | Docs | `docs/screenshots/` | Every screenshot mapped to requirement | NOT STARTED | — |
