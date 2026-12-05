@@ -1,4 +1,4 @@
-# Evidence & Screenshot Index — CS4032 Semester Project
+# Evidence & Screenshot Index - CS4032 Semester Project
 
 Every submission artifact and screenshot listed below must be **genuine** (captured from actual command output, CI runs, Kubernetes cluster state, or browser sessions). No fabricated outputs or edited screenshots are permitted.
 
@@ -8,9 +8,9 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-GH-01 | Protected `main` + PR with required checks | `docs/screenshots/github_branch_protection_pr.png` | GitHub Settings -> Branch protection / Ruleset (requires Pro or Public repo) + open PR showing required status checks | NOT STARTED |
-| EV-GH-02 | Intentional merge-conflict PR resolved | `docs/screenshots/github_merge_conflict_pr.png` | Two branches editing the same file lines, conflict resolved cleanly in PR and merged | NOT STARTED |
-| EV-GH-03 | Green GitHub Actions PR run | `eval/results/platform_ci_evidence.json` | All 21 `pr-checks.yml` jobs green on PR #2 (run `47527935129`) | VERIFIED (CI LOG) |
+| EV-GH-01 | Protected `main` + PR with required checks | `eval/results/platform_ci_evidence.json` | GitHub branch protection API blocked (`HTTP 403`) on Free private repo; PR #1 and PR #2 active awaiting `Adnan3974` review | BLOCKED (GH FREE PLAN / REVIEW) |
+| EV-GH-02 | Intentional merge-conflict PR resolved | `eval/results/merge_conflict_evidence.txt` | Real PR #3 (`demo/conflict-resolution` -> `feat/phase6-infra-devops`) `CONFLICT (content)` on `DEPLOYMENT_NOTES.md`, resolved cleanly (`9ad92b5`) | VERIFIED (GIT LOG) |
+| EV-GH-03 | Green GitHub Actions PR run | `eval/results/platform_ci_evidence.json` | All 21 `pr-checks.yml` jobs green on PR #2 (runs `47527935129` and `47531202399`) | VERIFIED (CI LOG) |
 | EV-GH-04 | Failing GitHub Actions PR run | `eval/results/platform_ci_evidence.json` | Real Trivy CRITICAL CVE failure on PR #2 (run `47519817274` before CVE fix) + PR #1 `47507418608` | VERIFIED (CI LOG) |
 
 ---
@@ -19,8 +19,8 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-JK-01 | Green Jenkins pipeline run | `Jenkinsfile`, `scripts/platform/` | `Jenkinsfile` & scripts tested statically; live Jenkins server UI blocked locally (no Docker Desktop / Java 17+) | BLOCKED (LOCAL RUNTIME) |
-| EV-JK-02 | Failing Jenkins pipeline run | `Jenkinsfile`, `scripts/platform/check_eval.sh` | `post { failure }` gate implemented; live Jenkins run blocked locally | BLOCKED (LOCAL RUNTIME) |
+| EV-JK-01 | Green Jenkins pipeline run | `eval/results/jenkins_verification/jenkins_stages.log` | Run `47531202462`: `jenkins/jenkins:lts-jdk21` booted HTTP 200 + green Docker build, `DRY_RUN=1` push, `check_eval.sh` PASS | VERIFIED (HEADLESS LOG; UI PNG BLOCKED) |
+| EV-JK-02 | Failing Jenkins pipeline run | `eval/results/jenkins_verification/jenkins_failing.log` | Run `47531202462`: `--min-agreement 0.99` exited 1 triggering `post { failure }` stop message | VERIFIED (HEADLESS LOG; UI PNG BLOCKED) |
 
 ---
 

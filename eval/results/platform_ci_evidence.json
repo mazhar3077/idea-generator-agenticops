@@ -1,5 +1,5 @@
 {
-  "phase": "Phase 6 (M14 Infrastructure and DevOps)",
+  "phase": "Phase 6-7 (M14 Infrastructure, DevOps, and Verification)",
   "pr_number": 2,
   "pr_url": "https://github.com/mazhar3077/idea-generator-agenticops/pull/2",
   "branch": "feat/phase6-infra-devops",
@@ -11,16 +11,35 @@
     "pr2_reason": "Real Trivy CRITICAL CVE gate failure before patching: PyJWT 2.10.1 (CVE-2026-102268 -> 2.14.0), Debian perl-base/libgnutls30, and Alpine brotli-libs/libcrypto3/libssl3."
   },
   "passing_ci_evidence": {
-    "pr_checks_run_id": "47527935129",
-    "pr_checks_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47527935129",
+    "pr_checks_run_ids": ["47527935129", "47531202399"],
+    "latest_pr_checks_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47531202399",
     "jobs_passed": 21,
     "jobs_total": 21,
     "docker_images_built_and_scanned": 18,
     "trivy_critical_cves": 0
   },
+  "passing_jenkins_evidence": {
+    "jenkins_verify_run_id": "47531202462",
+    "jenkins_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47531202462",
+    "controller": "jenkins/jenkins:lts-jdk21 (OpenJDK 21.0.13.1, HTTP 200 /api/json)",
+    "logs_directory": "eval/results/jenkins_verification/",
+    "verified_checks": [
+      "Checkout & SHA build (idea-verdict-engine:6ca310d)",
+      "Push script (DRY_RUN=1) tagging all 18 SHA images",
+      "Green check_eval.sh: Baseline agreement=0.7 false_go=0, Current agreement=0.7 false_go=0",
+      "Failing eval gate simulation (--min-agreement 0.99): Exit code 1 -> post { failure }: Pipeline failed, nothing promoted"
+    ]
+  },
+  "merge_conflict_demo": {
+    "pr_number": 3,
+    "pr_url": "https://github.com/mazhar3077/idea-generator-agenticops/pull/3",
+    "branch": "demo/conflict-resolution -> feat/phase6-infra-devops",
+    "merge_commit": "9ad92b5",
+    "evidence_file": "eval/results/merge_conflict_evidence.txt"
+  },
   "passing_k8s_evidence": {
-    "k8s_verify_run_id": "47527935229",
-    "k8s_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47527935229",
+    "k8s_verify_run_ids": ["47527935229", "47531202474"],
+    "latest_k8s_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47531202474",
     "cluster_type": "kind v0.27.0 with Calico v3.28.2 CNI",
     "namespace": "idea-validator",
     "logs_directory": "eval/results/k8s_verification/",
@@ -30,13 +49,14 @@
       "Deployments verdict-engine, profile-cache, tool-layer, scouts, gateway, ui all 1/1 Running",
       "Smoke test POST /verdict -> GO 83.6 0.7692",
       "NetworkPolicy: verdict-engine internal gateway /health 200; verdict-engine external HTTPS blocked (timed out); tool-layer external HTTPS 200",
-      "Rollout & Rollback: bad-release-tag ImagePullBackOff preserved 1/1 Running replica (maxUnavailable=0); kubectl rollout undo restored idea-verdict-engine:609e2c4"
+      "Rollout & Rollback: bad-release-tag ImagePullBackOff preserved 1/1 Running replica (maxUnavailable=0); kubectl rollout undo restored SHA image"
     ]
   },
   "honest_blockers": {
-    "local_jenkins_ui": "Docker Desktop, WSL2, and Java 17+ are absent on the Windows host (only Java 1.8.0_401 present), so live Jenkins controller Stage View execution could not run locally.",
-    "kubectl_top": "metrics-server is not installed in the bare kind CI cluster (kubectl top reports Metrics API not available); resource requests and limits are set on all deployments.",
+    "jenkins_stage_view_gui": "Jenkins controller API and pipeline stages ran headless in CI (47531202462); interactive Stage View PNG screenshot was not captured locally because Docker Desktop, WSL2, and Java 17+ are absent on the Windows host.",
+    "kubectl_top": "metrics-server is absent in bare kind CI cluster (kubectl top reports Metrics API not available); resource requests and limits are set on all deployments.",
     "branch_protection": "GitHub branch protection API returns HTTP 403 on Free private repository.",
-    "partner_review_and_merge_conflict_pr": "PR #1 and PR #2 await genuine Adnan3974 review; intentional merge-conflict PR remains open for Phase 7/partner coordination."
+    "partner_review": "PR #1 and PR #2 await genuine Adnan3974 review.",
+    "human_finetune_and_gpu": "60+ rows in data/finetune/human_review_sheet.csv await genuine human verification, and QLoRA GPU training awaits Colab/Kaggle T4 execution."
   }
 }

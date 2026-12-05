@@ -1,0 +1,23 @@
+=== PR #3 BEFORE RESOLUTION ===
+{"mergeStateStatus":"UNKNOWN","mergeable":"UNKNOWN"}
+
+=== GIT MERGE OUTPUT ===
+Auto-merging docs/architecture/DEPLOYMENT_NOTES.md
+CONFLICT (content): Merge conflict in docs/architecture/DEPLOYMENT_NOTES.md
+Automatic merge failed; fix conflicts and then commit the result.
+
+
+=== GIT STATUS ===
+UU docs/architecture/DEPLOYMENT_NOTES.md
+
+
+=== CONFLICTED FILE CONTENTS ===
+# Deployment Notes (idea-validator)
+
+<<<<<<< HEAD
+Target Cluster: kind v0.27.0 with Calico v3.28.2 CNI
+=======
+Target Cluster: kind Kubernetes (namespace: idea-validator)
+>>>>>>> feat/phase6-infra-devops
+Namespace: idea-validator
+Ingress Host: localhost

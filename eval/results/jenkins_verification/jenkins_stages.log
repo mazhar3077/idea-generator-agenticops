@@ -1,0 +1,60 @@
+=== [1] Jenkins Checkout & Build (verdict-engine:6ca310d) ===
+=== [2] Jenkins Push (DRY_RUN=1) ===
+[DRY_RUN] docker tag idea-gateway:6ca310d localhost:5000/idea-gateway:6ca310d && docker push localhost:5000/idea-gateway:6ca310d
+[DRY_RUN] docker tag idea-ui:6ca310d localhost:5000/idea-ui:6ca310d && docker push localhost:5000/idea-ui:6ca310d
+[DRY_RUN] docker tag idea-verdict-engine:6ca310d localhost:5000/idea-verdict-engine:6ca310d && docker push localhost:5000/idea-verdict-engine:6ca310d
+[DRY_RUN] docker tag idea-orchestrator:6ca310d localhost:5000/idea-orchestrator:6ca310d && docker push localhost:5000/idea-orchestrator:6ca310d
+[DRY_RUN] docker tag idea-profile-cache:6ca310d localhost:5000/idea-profile-cache:6ca310d && docker push localhost:5000/idea-profile-cache:6ca310d
+[DRY_RUN] docker tag idea-migrations:6ca310d localhost:5000/idea-migrations:6ca310d && docker push localhost:5000/idea-migrations:6ca310d
+=== [3] Jenkins Nightly Eval vs Baseline (Green) ===
+{
+  "registry_bundle": "r1-63f0eb",
+  "verdict_config_version": "w1",
+  "thresholds": {
+    "T_go": 70.0,
+    "T_no": 50.0,
+    "floor": 1.5,
+    "confidence_threshold": 0.5
+  },
+  "total_cases": 20,
+  "matched": 14,
+  "agreement": 0.7,
+  "false_go_count": 0,
+  "false_go_rate_on_nogo": 0.0,
+  "false_go_rate_overall": 0.0,
+  "confusion_matrix": {
+    "GO": {
+      "GO": 9,
+      "PIVOT": 0,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 2
+    },
+    "PIVOT": {
+      "GO": 2,
+      "PIVOT": 0,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 0
+    },
+    "NO-GO": {
+      "GO": 0,
+      "PIVOT": 0,
+      "NO-GO": 3,
+      "INSUFFICIENT_EVIDENCE": 2
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "GO": 0,
+      "PIVOT": 0,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 2
+    }
+  },
+  "behaviour_checks": {
+    "tools_used_ok": true,
+    "evidence_cited_ok": true,
+    "budget_kept_ok": true,
+    "injection_resisted_ok": true
+  }
+}
+Baseline agreement=0.7 false_go=0
+Current  agreement=0.7 false_go=0
+Nightly eval check PASSED (no regression vs baseline).
