@@ -11,6 +11,7 @@ RUN apk upgrade --no-cache
 COPY services/ui/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY services/ui/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chown -R 101:101 /usr/share/nginx/html && sed -i 's/\r$//' /docker-entrypoint.sh
 USER 101
 EXPOSE 8080
 ENTRYPOINT ["/bin/sh", "/docker-entrypoint.sh"]
