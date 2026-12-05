@@ -1,0 +1,17 @@
+{
+  "ran_at": "2026-12-05T08:53:08.607162+00:00",
+  "raw_collected": 1754,
+  "deduped_valid": 1735,
+  "dropped": 1,
+  "added": 1735,
+  "updated": 0,
+  "skipped": 0,
+  "total_kb_cards": 1735,
+  "total_kb_chunks": 4769,
+  "counts_by_source": {
+    "github": 245,
+    "hackernews": 743,
+    "yc": 747
+  },
+  "warnings": []
+}
