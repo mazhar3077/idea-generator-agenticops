@@ -10,7 +10,7 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 |---|---|---|---|---|
 | EV-GH-01 | Protected `main` + PR with required checks | `eval/results/platform_ci_evidence.json` | GitHub branch protection API blocked (`HTTP 403`) on Free private repo; PR #1 and PR #2 active awaiting `Adnan3974` review | BLOCKED (GH FREE PLAN / REVIEW) |
 | EV-GH-02 | Intentional merge-conflict PR resolved | `eval/results/merge_conflict_evidence.txt` | Real PR #3 (`demo/conflict-resolution` -> `feat/phase6-infra-devops`) `CONFLICT (content)` on `DEPLOYMENT_NOTES.md`, resolved cleanly (`9ad92b5`) | VERIFIED (GIT LOG) |
-| EV-GH-03 | Green GitHub Actions PR run | `eval/results/platform_ci_evidence.json` | All 21 `pr-checks.yml` jobs green on PR #2 (runs `47527935129` and `47531202399`) | VERIFIED (CI LOG) |
+| EV-GH-03 | Green GitHub Actions PR run | `eval/results/platform_ci_evidence.json` | All 21 `pr-checks.yml` jobs green on PR #2 (runs `47527935129`, `47531202399`, `47548067481`) | VERIFIED (CI LOG) |
 | EV-GH-04 | Failing GitHub Actions PR run | `eval/results/platform_ci_evidence.json` | Real Trivy CRITICAL CVE failure on PR #2 (run `47519817274` before CVE fix) + PR #1 `47507418608` | VERIFIED (CI LOG) |
 
 ---
@@ -19,8 +19,8 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-JK-01 | Green Jenkins pipeline run | `eval/results/jenkins_verification/jenkins_stages.log` | Run `47531202462`: `jenkins/jenkins:lts-jdk21` booted HTTP 200 + green Docker build, `DRY_RUN=1` push, `check_eval.sh` PASS | VERIFIED (HEADLESS LOG; UI PNG BLOCKED) |
-| EV-JK-02 | Failing Jenkins pipeline run | `eval/results/jenkins_verification/jenkins_failing.log` | Run `47531202462`: `--min-agreement 0.99` exited 1 triggering `post { failure }` stop message | VERIFIED (HEADLESS LOG; UI PNG BLOCKED) |
+| EV-JK-01 | Green Jenkins pipeline run | `docs/screenshots/jenkins_stage_view.png`, `docs/screenshots/jenkins_green.png` | Run `47548067439`: Jenkins v2.580.3 executing repository `Jenkinsfile` (`EVAL_MIN_AGREEMENT=0.70`) -> Build `#1` `SUCCESS` (`8 min 34 sec`) | VERIFIED (REAL JENKINS UI PNG) |
+| EV-JK-02 | Failing Jenkins pipeline run | `docs/screenshots/jenkins_failing.png`, `eval/results/jenkins_verification/jenkins_build2_fail_console.log` | Run `47548067439`: `EVAL_MIN_AGREEMENT=0.99` -> Build `#2` `FAILURE` (`7 min 11 sec`) failing at `Nightly Eval vs Baseline`, triggering `post { failure }` | VERIFIED (UI PNG + CONSOLE LOG) |
 
 ---
 
@@ -28,10 +28,10 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
-| EV-K8S-01 | All pods running in `idea-validator` | `eval/results/k8s_verification/cluster_state.log` | Real `kind` v0.27.0 + Calico CNI run `47527935229`: StatefulSets, `db-migrate`, and 6 core pods Running/Ready | VERIFIED (CI LOG) |
-| EV-K8S-02 | Rolling update & rollback (`rollout undo`) | `eval/results/k8s_verification/rollout_rollback.log` | Faulty image `ImagePullBackOff` kept `1/1 Running` (`maxUnavailable: 0`); `kubectl rollout undo` restored healthy revision | VERIFIED (CI LOG) |
+| EV-K8S-01 | All pods running in `idea-validator` | `eval/results/k8s_verification/cluster_state.log` | Real `kind` v0.27.0 + Calico CNI run `47548067500`: StatefulSets, `db-migrate`, and 6 core pods Running/Ready | VERIFIED (CI LOG) |
+| EV-K8S-02 | Rolling update & rollback (`rollout undo`) | `eval/results/k8s_verification/rollout_rollback.log` | Faulty image `ImagePullBackOff` kept `1/1 Running` (`maxUnavailable: 0`); `kubectl rollout undo` restored SHA `9f959f7` | VERIFIED (CI LOG) |
 | EV-K8S-03 | NetworkPolicy enforcement test | `eval/results/k8s_verification/network_policy.log` | Calico CNI: `verdict-engine` external HTTPS timed out; internal `/health` 200; `tool-layer` external HTTPS 200 | VERIFIED (CI LOG) |
-| EV-K8S-04 | Resource measurements (`kubectl top`) | `eval/results/k8s_verification/cluster_state.log` | `metrics-server` absent in bare `kind` (`Metrics API not available`); requests/limits set on all manifests | BLOCKED (NO METRICS-SERVER) |
+| EV-K8S-04 | Resource measurements (`kubectl top`) | `eval/results/k8s_verification/kubectl_top.log` | Run `47548067500` with official `metrics-server` (`--kubelet-insecure-tls`): node `254m` (12%) / `1912Mi` (24%) + all 8 pods measured | VERIFIED (CI LOG) |
 
 ---
 

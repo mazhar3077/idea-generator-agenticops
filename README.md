@@ -114,13 +114,15 @@ python -m jobs.evaluation.src.tune_verdict
 # Validate dataset (396 examples, 66 distinct ideas, zero idea leakage)
 python -m jobs.finetune.validate_dataset
 
-# Human review of >= 60 examples (interactive CLI or edit data/finetune/human_review_sheet.csv)
+# Human review of >= 60 examples (fast local browser UI, interactive CLI, or edit CSV)
+python -m jobs.finetune.review_web --port 8765
 python -m jobs.finetune.review_cli --interactive
-# Or after editing human_review_sheet.csv:
+# Or after editing data/finetune/human_review_sheet.csv:
 python -m jobs.finetune.review_cli --import-csv data/finetune/human_review_sheet.csv
 
-# GPU Training: run jobs/finetune/colab_finetune.ipynb on Google Colab (T4 GPU) or Kaggle
-# Model Comparison (Base vs Fine-Tuned vs Hosted):
+# GPU Training: run jobs/finetune/colab_finetune.ipynb on Google Colab (T4 GPU, auto-resumes via Drive)
+# Controlled sweep (r=16 vs r=32, optional --include-3b benchmark) & 3-way evaluation:
+python -m jobs.finetune.train_lora --sweep --device cuda
 python -m jobs.finetune.eval_models --out eval/results/finetune_comparison.json
 ```
 
@@ -129,8 +131,8 @@ python -m jobs.finetune.eval_models --out eval/results/finetune_comparison.json
 ## 7. Kubernetes Deployment and CI/CD (M14)
 
 - Full Kubernetes deployment instructions and Calico NetworkPolicy verification commands are in [k8s/README.md](k8s/README.md).
-- GitHub Actions runs on every PR via `.github/workflows/pr-checks.yml` (lint, mypy, pytest, UI tests/build, `kubeconform -strict`, and 18 Docker builds + Trivy CRITICAL scans) and `.github/workflows/k8s-verify.yml` (`kind` + Calico CNI live deployment, smoke tests, NetworkPolicy isolation, and `kubectl rollout undo`).
-- Delivery pipeline definition is in `Jenkinsfile` backed by `scripts/platform/{push_images,smoke_test,check_eval,test_network_policy,demo_rollout_rollback}.sh`.
+- GitHub Actions runs on every PR via `.github/workflows/pr-checks.yml` (lint, mypy, pytest, UI tests/build, `kubeconform -strict`, and 18 Docker builds + Trivy CRITICAL scans) and `.github/workflows/k8s-verify.yml` (`kind` + Calico CNI live deployment, `metrics-server` `kubectl top` readings, smoke tests, NetworkPolicy isolation, and `kubectl rollout undo`).
+- Delivery pipeline definition is in `Jenkinsfile` (verified live on Jenkins `v2.580.3` with green Build #1 and failing eval-gate Build #2 Stage View screenshots in `.github/workflows/jenkins-verify.yml`), backed by `scripts/platform/{push_images,smoke_test,check_eval,test_network_policy,demo_rollout_rollback}.sh`.
 
 ---
 
@@ -147,5 +149,5 @@ python -m jobs.finetune.eval_models --out eval/results/finetune_comparison.json
 ## 9. Known Limitations
 
 - Private GitHub Free plan blocks branch protection rules via API (`HTTP 403`).
-- `human_checked_count` in `data/finetune/manifest.json` is `0` until team members complete genuine human review of 60+ rows and run `jobs/finetune/colab_finetune.ipynb` on a T4 GPU.
-- Local Windows host lacks Docker Desktop, WSL2, and Java 17+, so Kubernetes verification ran via GitHub Actions `kind` + Calico rather than a local cluster.
+- `human_checked_count` in `data/finetune/manifest.json` is `0` until team members complete genuine human review of 60+ rows (`python -m jobs.finetune.review_web --port 8765`) and run `jobs/finetune/colab_finetune.ipynb` on a Colab T4 GPU.
+- Local Windows host lacks Docker Desktop, WSL2, and Java 17+, so Kubernetes (`kind` + Calico + `metrics-server`) and live Jenkins (`v2.580.3` Stage View) verification ran inside GitHub Actions Linux runners rather than on the local Windows machine.

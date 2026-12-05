@@ -11,23 +11,27 @@
     "pr2_reason": "Real Trivy CRITICAL CVE gate failure before patching: PyJWT 2.10.1 (CVE-2026-102268 -> 2.14.0), Debian perl-base/libgnutls30, and Alpine brotli-libs/libcrypto3/libssl3."
   },
   "passing_ci_evidence": {
-    "pr_checks_run_ids": ["47527935129", "47531202399"],
-    "latest_pr_checks_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47531202399",
+    "pr_checks_run_ids": ["47527935129", "47531202399", "47548067481"],
+    "latest_pr_checks_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47548067481",
     "jobs_passed": 21,
     "jobs_total": 21,
     "docker_images_built_and_scanned": 18,
     "trivy_critical_cves": 0
   },
   "passing_jenkins_evidence": {
-    "jenkins_verify_run_id": "47531202462",
-    "jenkins_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47531202462",
-    "controller": "jenkins/jenkins:lts-jdk21 (OpenJDK 21.0.13.1, HTTP 200 /api/json)",
+    "jenkins_verify_run_ids": ["47531202462", "47548067439"],
+    "latest_jenkins_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47548067439",
+    "controller": "Jenkins v2.580.3 war + OpenJDK 21 (real CpsScmFlowDefinition executing repository Jenkinsfile)",
     "logs_directory": "eval/results/jenkins_verification/",
+    "screenshots": [
+      "docs/screenshots/jenkins_stage_view.png",
+      "docs/screenshots/jenkins_green.png",
+      "docs/screenshots/jenkins_failing.png"
+    ],
     "verified_checks": [
-      "Checkout & SHA build (idea-verdict-engine:6ca310d)",
-      "Push script (DRY_RUN=1) tagging all 18 SHA images",
-      "Green check_eval.sh: Baseline agreement=0.7 false_go=0, Current agreement=0.7 false_go=0",
-      "Failing eval gate simulation (--min-agreement 0.99): Exit code 1 -> post { failure }: Pipeline failed, nothing promoted"
+      "Build #1 (EVAL_MIN_AGREEMENT=0.70): SUCCESS in 8 min 34 sec across Checkout SCM, Checkout, Build and Tag, Push Images, Deploy to Kubernetes, Smoke Test, and Nightly Eval vs Baseline",
+      "Build #2 (EVAL_MIN_AGREEMENT=0.99): FAILURE in 7 min 11 sec; failed at Nightly Eval vs Baseline (agreement=0.70 < 0.99), triggering post { failure } 'Pipeline failed, nothing promoted'",
+      "Playwright Chromium captures saved for Stage View overview (#1 green + #2 red), Build #1 SUCCESS page, and Build #2 FAILURE page"
     ]
   },
   "merge_conflict_demo": {
@@ -38,25 +42,36 @@
     "evidence_file": "eval/results/merge_conflict_evidence.txt"
   },
   "passing_k8s_evidence": {
-    "k8s_verify_run_ids": ["47527935229", "47531202474"],
-    "latest_k8s_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47531202474",
-    "cluster_type": "kind v0.27.0 with Calico v3.28.2 CNI",
+    "k8s_verify_run_ids": ["47527935229", "47531202474", "47548067500"],
+    "latest_k8s_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47548067500",
+    "cluster_type": "kind v0.27.0 with Calico v3.28.2 CNI + official metrics-server (--kubelet-insecure-tls)",
     "namespace": "idea-validator",
     "logs_directory": "eval/results/k8s_verification/",
+    "kubectl_top_snapshot": {
+      "node": "idea-k8s-control-plane: CPU 254m (12%), Memory 1912Mi (24%)",
+      "pods": {
+        "gateway-748d74c76c-ffjnv": "1m CPU, 247Mi RAM",
+        "postgres-0": "7m CPU, 31Mi RAM",
+        "profile-cache-68c96bbcdb-9zm64": "1m CPU, 70Mi RAM",
+        "redis-0": "4m CPU, 3Mi RAM",
+        "scouts-6474945b6c-whfsp": "1m CPU, 50Mi RAM",
+        "tool-layer-5f9c69ccdc-l9w4d": "1m CPU, 50Mi RAM",
+        "ui-679977499f-pbn72": "1m CPU, 3Mi RAM",
+        "verdict-engine-b4bf8c796-bkj88": "13m CPU, 47Mi RAM"
+      }
+    },
     "verified_checks": [
       "StatefulSets postgres-0 and redis-0 Ready with Bound PVCs (2Gi, 1Gi)",
       "Job/db-migrate Completed (alembic 0001_initial_m2 against PostgreSQL)",
       "Deployments verdict-engine, profile-cache, tool-layer, scouts, gateway, ui all 1/1 Running",
       "Smoke test POST /verdict -> GO 83.6 0.7692",
       "NetworkPolicy: verdict-engine internal gateway /health 200; verdict-engine external HTTPS blocked (timed out); tool-layer external HTTPS 200",
-      "Rollout & Rollback: bad-release-tag ImagePullBackOff preserved 1/1 Running replica (maxUnavailable=0); kubectl rollout undo restored SHA image"
+      "Rollout & Rollback: bad-release-tag ImagePullBackOff preserved 1/1 Running replica (maxUnavailable=0); kubectl rollout undo restored SHA image 9f959f7"
     ]
   },
   "honest_blockers": {
-    "jenkins_stage_view_gui": "Jenkins controller API and pipeline stages ran headless in CI (47531202462); interactive Stage View PNG screenshot was not captured locally because Docker Desktop, WSL2, and Java 17+ are absent on the Windows host.",
-    "kubectl_top": "metrics-server is absent in bare kind CI cluster (kubectl top reports Metrics API not available); resource requests and limits are set on all deployments.",
     "branch_protection": "GitHub branch protection API returns HTTP 403 on Free private repository.",
-    "partner_review": "PR #1 and PR #2 await genuine Adnan3974 review.",
-    "human_finetune_and_gpu": "60+ rows in data/finetune/human_review_sheet.csv await genuine human verification, and QLoRA GPU training awaits Colab/Kaggle T4 execution."
+    "partner_review": "PR #1 and PR #2 await genuine Adnan3974 review and docs/CONTRIBUTIONS.md signatures.",
+    "human_finetune_and_gpu": "60+ rows in data/finetune/human_review_sheet.csv await genuine human verification (human_checked_count=0), and QLoRA GPU training awaits Colab T4 execution."
   }
 }

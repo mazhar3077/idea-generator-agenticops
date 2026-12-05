@@ -4,5 +4,5 @@ Internal pod-to-pod OK: 200 {"status":"ok","service":"gateway"}
 [2/3] Non-M5 pod (verdict-engine) attempting external HTTPS -> MUST FAIL/TIMEOUT
 BLOCKED_AS_EXPECTED: URLError <urlopen error timed out>
 [3/3] M5 tool-layer pod attempting external HTTPS -> MUST SUCCEED
-M5_EGRESS_ALLOWED: 200 Non-blocking is better than blocking.
+M5_EGRESS_ALLOWED: 200 Anything added dilutes everything else.
 NetworkPolicy isolation check PASSED.

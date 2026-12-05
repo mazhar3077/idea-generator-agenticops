@@ -149,8 +149,10 @@ def build_report(out_path: Path = OUT_PDF) -> int:
         "in Semester_Project_Description.pdf, three refinements were implemented: (a) M8 ideation/debate and M9 validation "
         "scorers were isolated into separate containers (services/ideation and services/validators); (b) M10 scoring supports "
         "CPU GGUF serving with one schema retry and deterministic/hosted fallback so M1-M13 operate when a GPU checkpoint "
-        "is absent; and (c) Kubernetes and Jenkins verification workflows execute inside GitHub Actions using kind v0.27.0, "
-        "Calico v3.28.2, and jenkins/jenkins:lts-jdk21 because WSL2 and Docker Desktop are absent on the local Windows host."
+        "and deterministic/hosted fallback so M1-M13 operate when a GPU checkpoint is absent; and (c) Kubernetes "
+        "(`kind` v0.27.0, Calico v3.28.2, `metrics-server`) and Jenkins (`v2.580.3` executing `Jenkinsfile`) "
+        "verification workflows run inside GitHub Actions Linux runners because WSL2, Java 17+, and Docker Desktop are "
+        "absent on the local Windows host."
     )
 
     add_p("2. System Modules and Container Architecture", "H1")
@@ -235,11 +237,15 @@ def build_report(out_path: Path = OUT_PDF) -> int:
 
     add_p("5. Fine-Tuning Pipeline and Honest Blocker Status (M10 / M10t)", "H1")
     add_p(
-        "Dataset (ft@v1): 396 chat-JSONL examples spanning all 6 dimensions and all score anchors (0-5) over 66 distinct "
-        "ideas split strictly by idea ID (train: 276 rows / 46 ideas; val: 54 rows / 9 ideas; test: 66 rows / 11 ideas; zero "
-        "idea leakage verified by validate_dataset.py). Training target: Qwen/Qwen2.5-1.5B-Instruct with 4-bit QLoRA "
-        "(r=16, alpha=32, dropout=0.05, lr=2e-4, 3 epochs) in jobs/finetune/colab_finetune.ipynb. Serving container "
-        "services/scoring_model/ exposes POST /score, /health, and /ready with 1 JSON retry and fallback logging."
+        "Dataset (ft@v2): 396 deduplicated chat-JSONL examples spanning all 6 dimensions and all score anchors (0-5) over "
+        "66 distinct ideas split strictly by idea ID (train: 276 rows / 46 ideas; val: 54 rows / 9 ideas; test: 66 rows / "
+        "11 ideas; zero idea leakage and zero duplicates verified by validate_dataset.py). The ft@v2 audit removed "
+        "archetype label leakage, replaced random cards with live M6 hybrid retrieval + ValidatorsService.score_all(...) "
+        "features, and preserved data/finetune/manifest_v1.json. Training target: Qwen/Qwen2.5-1.5B-Instruct with 4-bit "
+        "QLoRA (gradient checkpointing, paged_adamw_8bit, cosine LR, EarlyStoppingCallback, Google Drive auto-resume, "
+        "plus validation-loss sweep r=16/lr=2e-4 vs r=32/lr=1e-4 and optional --include-3b benchmark for "
+        "Qwen/Qwen2.5-3B-Instruct) in jobs/finetune/colab_finetune.ipynb. Serving container services/scoring_model/ "
+        "exposes POST /score, /health, and /ready with 1 JSON retry and fallback logging."
     )
     story.append(
         make_table(
@@ -254,11 +260,12 @@ def build_report(out_path: Path = OUT_PDF) -> int:
         )
     )
     add_p(
-        "Human Review & Expected Failure Case Note: A 72-row review queue (data/finetune/human_review_sheet.csv) and CLI "
-        "(jobs/finetune/review_cli.py) are ready, with human_checked_count = 0 honestly recorded until Syed Mazhar Nisar "
-        "and Adnan Ali review >= 60 rows. Without a trained LoRA adapter, scoring falls back to rubric feature heuristics, "
-        "which can under-penalize subtle indirect competitors that share identical user pain but use distinct terminology "
-        "(reason captured for fine-tuning failure analysis once GPU weights run)."
+        "Human Review & Expected Failure Case Note: A test-prioritized 72-row review queue (all 66 test rows + 6 val rows "
+        "in data/finetune/human_review_sheet.csv), CLI (review_cli.py), and fast keyboard browser console (review_web.py) "
+        "are ready, with human_checked_count = 0 honestly recorded until Syed Mazhar Nisar and Adnan Ali review >= 60 rows. "
+        "Without a trained LoRA adapter, scoring falls back to rubric feature heuristics, which can under-penalize subtle "
+        "indirect competitors that share identical user pain but use distinct terminology (reason captured for fine-tuning "
+        "failure analysis once GPU weights run)."
     )
 
     add_p("6. AgenticOps, Replay, Drift, and Behaviour Verification (M13)", "H1")
@@ -277,21 +284,22 @@ def build_report(out_path: Path = OUT_PDF) -> int:
             [
                 ["Platform Gate", "Run / Artifact Evidence", "Observed Outcome"],
                 ["GitHub Actions Failing Run", "PR #2 run 47519817274 (prior to CVE patch)", "Failed Trivy CRITICAL scan: PyJWT 2.10.1 CVE-2026-102268, Debian perl-base/libgnutls30, Alpine brotli-libs/openssl."],
-                ["GitHub Actions Green Run", "PR #2 run 47527935129 & 47531202399", "21/21 jobs passed: ruff, mypy, pytest, Vitest + Vite build, kubeconform -strict, 18 Docker builds + 0 Trivy CRITICAL CVEs."],
+                ["GitHub Actions Green Run", "PR #2 runs 47527935129, 47531202399, 47548067481", "21/21 jobs passed: ruff, mypy, pytest, Vitest + Vite build, kubeconform -strict, 18 Docker builds + 0 Trivy CRITICAL CVEs."],
                 ["Merge Conflict PR Demo", "PR #3 (demo/conflict-resolution -> feat/phase6-infra-devops)", "Real CONFLICT (content) on docs/architecture/DEPLOYMENT_NOTES.md (markers logged in merge_conflict_evidence.txt), resolved & merged (9ad92b5)."],
-                ["Jenkins Pipeline Verification", "Run 47531202462 (jenkins/jenkins:lts-jdk21)", "Jenkins controller HTTP 200 (OpenJDK 21.0.13.1); green check_eval passed (0.70, false_go=0); failing gate (--min-agreement 0.99) exited 1."],
-                ["Kubernetes + Calico Cluster", "Run 47527935229 (kind v0.27.0 + Calico v3.28.2)", "postgres-0 & redis-0 Ready (Bound 2Gi/1Gi PVCs), db-migrate Complete, 6 core pods Running/Ready, POST /verdict -> GO 83.6."],
-                ["NetworkPolicy & Rollback", "eval/results/k8s_verification/", "verdict-engine internal gateway 200 / external HTTPS timed out; tool-layer external HTTPS 200; bad-release-tag ImagePullBackOff -> rollout undo restored 609e2c4."],
+                ["Jenkins Pipeline Verification", "Run 47548067439 (Jenkins v2.580.3 executing Jenkinsfile)", "Build #1 SUCCESS (8m34s, min-agreement 0.70); Build #2 FAILURE (7m11s, 0.99 threshold triggered post failure); 3 Stage View/build PNGs saved."],
+                ["Kubernetes + Calico Cluster", "Run 47548067500 (kind v0.27.0 + Calico + metrics-server)", "postgres-0 & redis-0 Ready (Bound 2Gi/1Gi PVCs), db-migrate Complete, 6 core pods Running/Ready, POST /verdict -> GO 83.6."],
+                ["NetworkPolicy & Rollback", "eval/results/k8s_verification/", "verdict-engine internal gateway 200 / external HTTPS timed out; tool-layer external HTTPS 200; bad-release-tag ImagePullBackOff -> rollout undo restored 9f959f7."],
             ],
             [1.65 * inch, 2.25 * inch, 3.30 * inch],
             styles,
         )
     )
     add_p(
-        "Resource Requests & Limits Policy: Bare kind lacks metrics-server (kubectl top returned 'Metrics API not available'). "
-        "All deployments enforce explicit CPU/memory requests and limits (e.g., ui 25m/32Mi to 100m/64Mi, verdict-engine "
-        "50m/96Mi to 250m/256Mi, gateway 100m/128Mi to 500m/384Mi, postgres 100m/256Mi to 500m/512Mi) plus RollingUpdate "
-        "with maxUnavailable: 0 and /health and /ready probes."
+        "Resource Requests, Limits, and Live kubectl top Measurements: Run 47548067500 deployed official metrics-server "
+        "(--kubelet-insecure-tls) on kind, measuring node idea-k8s-control-plane at 254m CPU (12%) / 1912Mi RAM (24%) and "
+        "all 8 pods (gateway 1m/247Mi, profile-cache 1m/70Mi, scouts 1m/50Mi, tool-layer 1m/50Mi, verdict-engine 13m/47Mi, "
+        "postgres-0 7m/31Mi, redis-0 4m/3Mi, ui 1m/3Mi). All manifests enforce explicit requests/limits, RollingUpdate "
+        "(maxUnavailable: 0), and /health + /ready probes."
     )
 
     add_p("8. Testing Summary, Known Limitations, and Conclusion", "H1")
@@ -299,19 +307,21 @@ def build_report(out_path: Path = OUT_PDF) -> int:
         "Automated suite: pytest passes 43/43 checks (unit, contract, integration, 4 behaviour fault tests, retrieval "
         "quality gate, and Phase 6 manifest tests); Vitest passes 2/2 VerdictCard component tests; production Vite build "
         "and ruff/mypy/kubeconform pass. Remaining items requiring human identity, credentials, or external GPUs are "
-        "honestly left open: (1) human check of 60+ rows in data/finetune/human_review_sheet.csv, (2) Colab T4 QLoRA "
-        "training + 3-way evaluation, (3) genuine PR #1 and PR #2 review by Adnan Ali (Adnan3974), (4) GitHub Free "
-        "private repo branch protection (API returns HTTP 403), and (5) interactive Jenkins Stage View screenshot & metrics-server. "
-        "Overall, the core M1-M14 platform, deterministic M11 engine, 1,735-card hybrid RAG, AgenticOps observability, and "
-        "Calico-isolated Kubernetes deployment are built, integrated, and genuinely verified."
+        "honestly left open: (1) human check of 60+ rows via review_web.py / data/finetune/human_review_sheet.csv, "
+        "(2) Colab T4 QLoRA training + 3-way evaluation, (3) genuine PR #1 and PR #2 review and CONTRIBUTIONS.md signing by "
+        "Adnan Ali (Adnan3974) and Syed Mazhar Nisar, and (4) GitHub Free private repo branch protection (API returns "
+        "HTTP 403). Overall, the core M1-M14 platform, deterministic M11 engine, 1,735-card hybrid RAG, AgenticOps "
+        "observability, real Jenkins Stage View pipelines, metrics-server measurements, and Calico-isolated Kubernetes "
+        "deployment are built, integrated, and genuinely verified."
     )
 
     # Page break before Screenshot Appendix (excluded from 10-page limit per spec)
     story.append(PageBreak())
     add_p("Screenshot Appendix (Excluded from 10-Page Limit per Section 6.2)", "Title")
     add_p(
-        "All 8 screenshots below were captured from the live Vite React UI + FastAPI Gateway running against the 1,735-card "
-        "knowledge base via Microsoft Edge (scripts/platform/capture_live_ui_evidence.py).",
+        "All 8 UI/Observability screenshots below were captured from the live Vite React UI + FastAPI Gateway running against "
+        "the 1,735-card knowledge base via Microsoft Edge (scripts/platform/capture_live_ui_evidence.py), followed by "
+        "3 real Jenkins v2.580.3 Stage View and build captures executing Jenkinsfile (run 47548067439).",
         "Body",
     )
 
@@ -324,6 +334,9 @@ def build_report(out_path: Path = OUT_PDF) -> int:
         ("docs/screenshots/ui_whatif_v2.png", "Figure A6: Applied What-If improvement producing Version v2 (NO-GO 64.8 to GO 72.3)."),
         ("docs/screenshots/ui_insufficient_evidence.png", "Figure A7: INSUFFICIENT_EVIDENCE verdict stating missing sources/platforms without guessing."),
         ("docs/screenshots/ops_dashboard.png", "Figure A8: AgenticOps Observability dashboard showing /metrics and KB drift report alerts."),
+        ("docs/screenshots/jenkins_stage_view.png", "Figure A9: Jenkins v2.580.3 Stage View executing repository Jenkinsfile (Build #1 SUCCESS, Build #2 FAILURE at Nightly Eval vs Baseline)."),
+        ("docs/screenshots/jenkins_green.png", "Figure A10: Jenkins Build #1 SUCCESS status page (EVAL_MIN_AGREEMENT=0.70, duration 8 min 34 sec)."),
+        ("docs/screenshots/jenkins_failing.png", "Figure A11: Jenkins Build #2 FAILURE status page (EVAL_MIN_AGREEMENT=0.99 triggering post failure stop)."),
     ]
     for idx, (rel_path, caption) in enumerate(screenshots, start=1):
         img_path = REPO_ROOT / rel_path
@@ -341,4 +354,4 @@ def build_report(out_path: Path = OUT_PDF) -> int:
 
 if __name__ == "__main__":
     pages = build_report()
-    print(f"Generated {OUT_PDF} ({pages} total pages including 4 screenshot appendix pages)")
+    print(f"Generated {OUT_PDF} ({pages} total pages including screenshot appendix)")
