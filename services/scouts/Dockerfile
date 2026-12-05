@@ -1,14 +1,12 @@
-FROM python:3.12-slim AS builder
-WORKDIR /build
-RUN apt-get update && apt-get install -y --no-install-recommends gcc && rm -rf /var/lib/apt/lists/*
-COPY requirements.txt .
-RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
-
-FROM python:3.12-slim
+FROM python:3.12.8-slim AS build
 WORKDIR /app
+COPY requirements-core.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements-core.txt
+
+FROM python:3.12.8-slim
 RUN addgroup --system app && adduser --system --ingroup app app
-COPY --from=builder /wheels /wheels
-RUN pip install --no-cache-dir --no-index --find-links=/wheels /wheels/* && rm -rf /wheels
+WORKDIR /app
+COPY --from=build /install /usr/local
 COPY schemas /app/schemas
 COPY services/__init__.py /app/services/__init__.py
 COPY services/profile_cache /app/services/profile_cache
