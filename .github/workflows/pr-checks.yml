@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements-dev.txt
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-dev.txt
       - run: ruff check schemas services tests jobs eval scripts
       - run: mypy schemas services/verdict_engine services/profile_cache services/orchestrator services/gateway services/tool_layer services/scouts services/knowledge_base services/niche_analyst services/ideation services/validators services/critic services/agenticops
       - run: pytest tests eval/retrieval/test_retrieval_quality.py -q

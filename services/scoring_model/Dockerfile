@@ -4,6 +4,7 @@ COPY requirements-core.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements-core.txt
 
 FROM python:3.12.8-slim
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN addgroup --system app && adduser --system --ingroup app app
 WORKDIR /app
 COPY --from=build /install /usr/local

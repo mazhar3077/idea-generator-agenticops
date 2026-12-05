@@ -15,7 +15,7 @@ jobs:
       - name: Install kubectl and kind
         run: |
           set -euo pipefail
-          curl -sLo /tmp/kind https://kind.sigs.k8s.io/dl/v0.25.0/kind-linux-amd64
+          curl -sLo /tmp/kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-amd64
           chmod +x /tmp/kind && sudo mv /tmp/kind /usr/local/bin/kind
           K8S_VER=$(curl -sL https://dl.k8s.io/release/stable.txt)
           curl -sLo /tmp/kubectl "https://dl.k8s.io/release/${K8S_VER}/bin/linux/amd64/kubectl"
@@ -48,8 +48,8 @@ jobs:
           SHA=$(git rev-parse --short HEAD)
           echo "GIT_SHA=${SHA}" >> "$GITHUB_ENV"
 
-          docker pull postgres:16.4-alpine
-          docker pull redis:7.4-alpine
+          docker pull --platform linux/amd64 postgres:16.4-alpine
+          docker pull --platform linux/amd64 redis:7.4-alpine
           kind load docker-image postgres:16.4-alpine --name idea-k8s
           kind load docker-image redis:7.4-alpine --name idea-k8s
 
@@ -64,7 +64,7 @@ jobs:
           do
             name="${spec%%:*}"
             df="${spec#*:}"
-            docker build -f "$df" -t "idea-${name}:${SHA}" .
+            docker buildx build --provenance=false --load -f "$df" -t "idea-${name}:${SHA}" .
             kind load docker-image "idea-${name}:${SHA}" --name idea-k8s
           done
 
@@ -116,6 +116,7 @@ jobs:
       - name: Collect live Kubernetes cluster state
         if: always()
         run: |
+          mkdir -p /tmp/k8s-evidence
           {
             echo "=== KUBECTL GET ALL,PVC,NETPOL,HPA,INGRESS ==="
             kubectl get all,pvc,netpol,hpa,ingress -n idea-validator -o wide
