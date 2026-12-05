@@ -13,6 +13,8 @@ def test_full_phase1_user_journey(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file.as_posix()}")
     monkeypatch.setenv("REDIS_URL", "memory://")
     monkeypatch.setenv("VERDICT_ENGINE_URL", "local")
+    monkeypatch.setenv("USE_DEV_FIXTURES", "1")
+    monkeypatch.setenv("TRACES_DIR", str(tmp_path / "traces"))
     monkeypatch.setenv("JWT_SECRET", "test-secret-key-for-phase1-only-1234")
 
     # Reset cached DB engine/orchestrator singletons for isolated test DB
@@ -131,7 +133,7 @@ def test_full_phase1_user_journey(tmp_path: Path, monkeypatch) -> None:
             headers=headers,
             json={
                 "dimension": "competition",
-                "claim": "Existing OSS runners have basic retries",
+                "claim": "Existing CLI PR bots already address flaky test triage.",
                 "evidence_ids": ["card_dev_hn01#c0"],
             },
         )

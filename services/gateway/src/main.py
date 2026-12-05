@@ -33,6 +33,9 @@ from schemas import (
     VerdictResult,
     WhatIfApplyRequest,
 )
+from services.agenticops.src.drift import DriftReport, compute_drift_report
+from services.agenticops.src.metrics import collect_agenticops_metrics, format_prometheus_metrics
+from services.agenticops.src.tracing import read_trace_records
 from services.gateway.src.auth import (
     RATE_LIMITER,
     create_access_token,
@@ -41,7 +44,6 @@ from services.gateway.src.auth import (
     verify_password,
 )
 from services.orchestrator.src.engine import EVENT_BUS, get_orchestrator
-from services.profile_cache.src.cache import get_cache
 from services.profile_cache.src.models import get_session, init_db
 from services.profile_cache.src.repositories import (
     IdeaRepository,
@@ -358,31 +360,25 @@ def metrics(
     format: str = Query("json", pattern="^(json|prometheus)$"),
     db: Session = Depends(db_dep),
 ) -> Any:
-    cache_stats = get_cache().stats()
-    run_repo = RunRepository(db)
-    approvals = run_repo.count_approvals()
-    # Aggregate real metrics from traces_index
-    rows = db.execute(text("SELECT COUNT(*), COALESCE(AVG(cost_usd), 0), COALESCE(AVG(latency_ms), 0) FROM traces_index")).fetchone()
-    total_runs = int(rows[0]) if rows else 0
-    avg_cost = round(float(rows[1]), 6) if rows else 0.0
-    avg_latency_ms = round(float(rows[2]), 2) if rows else 0.0
-
-    data = {
-        "total_runs": total_runs,
-        "avg_cost_usd_per_run": avg_cost,
-        "avg_latency_ms_per_run": avg_latency_ms,
-        "cache": cache_stats,
-        "approvals_recorded": approvals,
-        "fallback_rate": 0.0,
-        "blocked_injections": 0,
-    }
+    data = collect_agenticops_metrics(db)
     if format == "prometheus":
-        lines = [
-            f"idea_validator_runs_total {total_runs}",
-            f"idea_validator_avg_cost_usd {avg_cost}",
-            f"idea_validator_avg_latency_ms {avg_latency_ms}",
-            f"idea_validator_cache_hit_rate {cache_stats['hit_rate']}",
-            f"idea_validator_approvals_total {approvals}",
-        ]
-        return PlainTextResponse("\n".join(lines) + "\n", media_type="text/plain")
+        return PlainTextResponse(format_prometheus_metrics(data), media_type="text/plain")
     return data
+
+
+@app.get("/drift", response_model=DriftReport)
+def drift_report() -> DriftReport:
+    return compute_drift_report(out_path=None)
+
+
+@app.get("/runs/{run_id}/trace")
+def run_trace_jsonl(
+    run_id: str,
+    user: dict[str, str] = Depends(get_current_user),
+    db: Session = Depends(db_dep),
+) -> list[dict[str, Any]]:
+    run = RunRepository(db).get_run(run_id)
+    if run is None or run.user_id != user["user_id"]:
+        raise HTTPException(status_code=404, detail="Run not found")
+    recs = read_trace_records(run_id)
+    return [r.model_dump() for r in recs] if recs else [t.model_dump() for t in run.traces]

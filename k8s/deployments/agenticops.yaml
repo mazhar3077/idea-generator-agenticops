@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agenticops
+  namespace: idea-validator
+  labels:
+    app: agenticops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agenticops
+  template:
+    metadata:
+      labels:
+        app: agenticops
+    spec:
+      containers:
+        - name: agenticops
+          image: idea-agenticops:sha-placeholder
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agenticops
+  namespace: idea-validator
+spec:
+  selector:
+    app: agenticops
+  ports:
+    - port: 8000
+      targetPort: 8000

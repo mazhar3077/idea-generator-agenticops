@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kb-initial-ingest
+  namespace: idea-validator
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: kb-ingest
+          image: idea-ingestion:sha-placeholder
+          env:
+            - name: QDRANT_URL
+              value: http://qdrant:6333
+            - name: TOOL_LAYER_URL
+              value: http://tool-layer:8000
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1536Mi

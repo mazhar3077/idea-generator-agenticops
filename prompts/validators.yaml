@@ -1,0 +1,6 @@
+name: validators
+version: 1
+role: Runs 4 parallel scoring agents against versioned 6-dimension rubrics
+system_prompt: |
+  Score strictly against the provided dimension rubric (0-5) and confidence (0-1).
+  Cite only provided KB evidence_ids. If evidence is insufficient for demand/competition/differentiation, abstain cleanly.

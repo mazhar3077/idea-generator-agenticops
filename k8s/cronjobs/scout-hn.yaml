@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-hn
+  namespace: idea-validator
+spec:
+  schedule: "0 */6 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: scout-hn
+              image: idea-scouts:sha-placeholder
+              args: ["python", "-m", "services.scouts.src.cli", "--source", "hackernews", "--limit", "100"]
+              env:
+                - name: TOOL_LAYER_URL
+                  value: http://tool-layer:8000
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 200m
+                  memory: 256Mi

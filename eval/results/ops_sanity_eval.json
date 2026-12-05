@@ -1,0 +1,36 @@
+{
+  "registry_bundle": "r1-63f0eb",
+  "cases_total": 4,
+  "cases_passed": 4,
+  "agreement": 1.0,
+  "results": [
+    {
+      "case": "clear_go",
+      "expected": "GO",
+      "actual": "GO",
+      "score": 85.4,
+      "match": true
+    },
+    {
+      "case": "no_go_effort",
+      "expected": "NO-GO",
+      "actual": "NO-GO",
+      "score": 85.4,
+      "match": true
+    },
+    {
+      "case": "insufficient_src",
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "actual": "INSUFFICIENT_EVIDENCE",
+      "score": 80.0,
+      "match": true
+    },
+    {
+      "case": "pivot_floor",
+      "expected": "PIVOT",
+      "actual": "PIVOT",
+      "score": 76.3,
+      "match": true
+    }
+  ]
+}

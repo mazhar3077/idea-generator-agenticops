@@ -127,5 +127,7 @@ export const api = {
 
   listRuns: (token: string) => apiFetch<RunStatus[]>("/runs", {}, token),
 
-  getMetrics: () => apiFetch<Record<string, unknown>>("/metrics?format=json")
+  getMetrics: () => apiFetch<Record<string, unknown>>("/metrics?format=json"),
+
+  getDrift: () => apiFetch<Record<string, unknown>>("/drift")
 };

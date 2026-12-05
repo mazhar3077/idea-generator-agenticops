@@ -14,9 +14,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
-      - run: ruff check schemas services tests jobs/migrations
-      - run: mypy schemas services/verdict_engine services/profile_cache services/orchestrator services/gateway
-      - run: pytest tests -q
+      - run: ruff check schemas services tests jobs eval scripts
+      - run: mypy schemas services/verdict_engine services/profile_cache services/orchestrator services/gateway services/tool_layer services/scouts services/knowledge_base services/niche_analyst services/ideation services/validators services/critic services/agenticops
+      - run: pytest tests eval/retrieval/test_retrieval_quality.py -q
 
   ui-tests:
     runs-on: ubuntu-latest
@@ -49,6 +49,26 @@ jobs:
             dockerfile: services/profile_cache/Dockerfile
           - name: migrations
             dockerfile: jobs/migrations/Dockerfile
+          - name: tool-layer
+            dockerfile: services/tool_layer/Dockerfile
+          - name: scouts
+            dockerfile: services/scouts/Dockerfile
+          - name: knowledge-base
+            dockerfile: services/knowledge_base/Dockerfile
+          - name: ingestion
+            dockerfile: jobs/ingestion/Dockerfile
+          - name: niche-analyst
+            dockerfile: services/niche_analyst/Dockerfile
+          - name: ideation
+            dockerfile: services/ideation/Dockerfile
+          - name: validators
+            dockerfile: services/validators/Dockerfile
+          - name: critic
+            dockerfile: services/critic/Dockerfile
+          - name: agenticops
+            dockerfile: services/agenticops/Dockerfile
+          - name: evaluation
+            dockerfile: jobs/evaluation/Dockerfile
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f ${{ matrix.dockerfile }} -t idea-${{ matrix.name }}:${{ github.sha }} .

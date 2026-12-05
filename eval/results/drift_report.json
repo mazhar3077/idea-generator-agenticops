@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-05T09:01:19.631237+00:00",
+  "total_cards": 1735,
+  "sources": {
+    "github": 245,
+    "hackernews": 743,
+    "yc": 747
+  },
+  "freshness": {
+    "median_age_days": 917.4,
+    "pct_within_180_days": 5.9,
+    "oldest_published_at": "2009-09-10T18:21:30+00:00",
+    "newest_published_at": "2026-12-04T17:47:14+00:00"
+  },
+  "niche_coverage": {
+    "devtools": 853,
+    "ai-agents": 628,
+    "b2b": 577,
+    "developer-tools": 560,
+    "productivity": 528,
+    "ask-hn": 429,
+    "saas": 327,
+    "data-infra": 309,
+    "edtech": 293,
+    "ai": 279,
+    "show-hn": 247,
+    "security": 245,
+    "fintech": 185,
+    "engineering-product-and-design": 176,
+    "infrastructure": 117
+  },
+  "verdict_distribution": {},
+  "alerts": [
+    "Low recent freshness: only 5.9% published within 180 days."
+  ]
+}

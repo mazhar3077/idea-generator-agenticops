@@ -45,6 +45,7 @@ export const App: React.FC = () => {
   const [compareRes, setCompareRes] = useState<CompareResponse | null>(null);
   const [runs, setRuns] = useState<RunStatus[]>([]);
   const [metrics, setMetrics] = useState<Record<string, unknown> | null>(null);
+  const [drift, setDrift] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -190,7 +191,10 @@ export const App: React.FC = () => {
                       setView(v);
                       if (v === "history" || v === "compare") void loadHistory();
                       if (v === "runs" && token) void api.listRuns(token).then(setRuns);
-                      if (v === "observability") void api.getMetrics().then(setMetrics);
+                      if (v === "observability") {
+                        void api.getMetrics().then(setMetrics);
+                        void api.getDrift().then(setDrift);
+                      }
                     }}
                   >
                     {v.charAt(0).toUpperCase() + v.slice(1)}
@@ -623,9 +627,23 @@ export const App: React.FC = () => {
         )}
 
         {view === "observability" && (
-          <div className="card">
-            <h2>AgenticOps Metrics</h2>
-            <pre>{JSON.stringify(metrics, null, 2)}</pre>
+          <div className="grid-2">
+            <div className="card">
+              <h2>AgenticOps Metrics</h2>
+              {metrics && (
+                <div className="grid-2" style={{ marginBottom: "0.75rem" }}>
+                  <div className="gate-pill">Total Runs: {String(metrics.total_runs ?? 0)}</div>
+                  <div className="gate-pill">Avg Cost/Run: ${String(metrics.avg_cost_usd_per_run ?? 0)}</div>
+                  <div className="gate-pill">Fallback Rate: {String(metrics.fallback_rate ?? 0)}</div>
+                  <div className="gate-pill">Blocked Injections: {String(metrics.blocked_injections ?? 0)}</div>
+                </div>
+              )}
+              <pre>{JSON.stringify(metrics, null, 2)}</pre>
+            </div>
+            <div className="card">
+              <h2>KB & Verdict Drift Report</h2>
+              <pre>{JSON.stringify(drift, null, 2)}</pre>
+            </div>
           </div>
         )}
       </main>
