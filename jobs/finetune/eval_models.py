@@ -131,7 +131,7 @@ def _evaluate_hf_gpu(
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
 
-    kwargs: dict[str, Any] = {"device_map": "auto", "trust_remote_code": True}
+    kwargs: dict[str, Any] = {"device_map": "auto", "torch_dtype": torch.float16, "trust_remote_code": True}
     if load_in_4bit and Path(model_path_or_id).exists() is False:
         kwargs["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True,
@@ -139,8 +139,6 @@ def _evaluate_hf_gpu(
             bnb_4bit_use_double_quant=True,
             bnb_4bit_compute_dtype=torch.float16,
         )
-    else:
-        kwargs["torch_dtype"] = torch.float16
 
     mdl = AutoModelForCausalLM.from_pretrained(model_path_or_id, **kwargs)
     mdl.eval()

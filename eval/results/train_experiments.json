@@ -1,0 +1,77 @@
+{
+  "selected_by": "lowest_val_loss",
+  "best": {
+    "experiment": "exp_1p5b_r16_lr2e4",
+    "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "learning_rate": 0.0002,
+    "train_loss": 1.1783,
+    "val_loss": 0.8105,
+    "train_runtime_sec": 469.05,
+    "resumed_from": null,
+    "adapter_dir": "/content/scd_finetune/experiments/exp_1p5b_r16_lr2e4/best_adapter",
+    "gpu": {
+      "name": "Tesla T4",
+      "vram_gb": 14.56
+    },
+    "seed": 42,
+    "package_versions": {
+      "torch": "2.14.1+cu130",
+      "transformers": "5.26.0",
+      "peft": "0.22.0",
+      "trl": "1.19.0",
+      "bitsandbytes": "0.50.2"
+    }
+  },
+  "runs": [
+    {
+      "experiment": "exp_1p5b_r16_lr2e4",
+      "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "lora_r": 16,
+      "lora_alpha": 32,
+      "learning_rate": 0.0002,
+      "train_loss": 1.1783,
+      "val_loss": 0.8105,
+      "train_runtime_sec": 469.05,
+      "resumed_from": null,
+      "adapter_dir": "/content/scd_finetune/experiments/exp_1p5b_r16_lr2e4/best_adapter",
+      "gpu": {
+        "name": "Tesla T4",
+        "vram_gb": 14.56
+      },
+      "seed": 42,
+      "package_versions": {
+        "torch": "2.14.1+cu130",
+        "transformers": "5.26.0",
+        "peft": "0.22.0",
+        "trl": "1.19.0",
+        "bitsandbytes": "0.50.2"
+      }
+    },
+    {
+      "experiment": "exp_1p5b_r32_lr1e4",
+      "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "lora_r": 32,
+      "lora_alpha": 64,
+      "learning_rate": 0.0001,
+      "train_loss": 1.273,
+      "val_loss": 0.8871,
+      "train_runtime_sec": 492.32,
+      "resumed_from": null,
+      "adapter_dir": "/content/scd_finetune/experiments/exp_1p5b_r32_lr1e4/best_adapter",
+      "gpu": {
+        "name": "Tesla T4",
+        "vram_gb": 14.56
+      },
+      "seed": 42,
+      "package_versions": {
+        "torch": "2.14.1+cu130",
+        "transformers": "5.26.0",
+        "peft": "0.22.0",
+        "trl": "1.19.0",
+        "bitsandbytes": "0.50.2"
+      }
+    }
+  ]
+}

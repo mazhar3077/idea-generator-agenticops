@@ -235,37 +235,34 @@ def build_report(out_path: Path = OUT_PDF) -> int:
     )
     story.append(Spacer(1, 4))
 
-    add_p("5. Fine-Tuning Pipeline and Honest Blocker Status (M10 / M10t)", "H1")
+    add_p("5. Fine-Tuning Pipeline and Colab T4 Evaluation Results (M10 / M10t)", "H1")
     add_p(
         "Dataset (ft@v2): 396 deduplicated chat-JSONL examples spanning all 6 dimensions and all score anchors (0-5) over "
         "66 distinct ideas split strictly by idea ID (train: 276 rows / 46 ideas; val: 54 rows / 9 ideas; test: 66 rows / "
-        "11 ideas; zero idea leakage and zero duplicates verified by validate_dataset.py). The ft@v2 audit removed "
-        "archetype label leakage, replaced random cards with live M6 hybrid retrieval + ValidatorsService.score_all(...) "
-        "features, and preserved data/finetune/manifest_v1.json. Training target: Qwen/Qwen2.5-1.5B-Instruct with 4-bit "
-        "QLoRA (gradient checkpointing, paged_adamw_8bit, cosine LR, EarlyStoppingCallback, Google Drive auto-resume, "
-        "plus validation-loss sweep r=16/lr=2e-4 vs r=32/lr=1e-4 and optional --include-3b benchmark for "
-        "Qwen/Qwen2.5-3B-Instruct) in jobs/finetune/colab_finetune.ipynb. Serving container services/scoring_model/ "
-        "exposes POST /score, /health, and /ready with 1 JSON retry and fallback logging."
+        "11 ideas; 0 leakage, 0 anomalies, and 0 invalid evidence IDs verified). Training on Google Colab Tesla T4 "
+        "(14.56 GB, CUDA 13.0) ran a controlled QLoRA sweep comparing r=16/lr=2e-4 (train_loss=1.1783, val_loss=0.8105, "
+        "469.05s) against r=32/lr=1e-4 (val_loss=0.8871, 492.32s) and merged the r=16 winner (best-scorer-merged). "
+        "Serving container services/scoring_model/ exposes POST /score, /health, and /ready with 1 JSON retry and fallback."
     )
     story.append(
         make_table(
             [
                 ["Model Variant (66 Test Rows)", "MAE", "Within-1-Pt", "JSON Valid", "Evid ID Valid", "Latency / Cost", "Execution Status"],
-                ["Base: Qwen/Qwen2.5-1.5B-Instruct", "Pending", "Pending", "Pending", "Pending", "Pending", "BLOCKED_NO_LOCAL_GPU (run Colab T4)"],
-                ["Fine-Tuned: qwen2.5-1.5b-scorer", "Pending", "Pending", "Pending", "Pending", "Pending", "PENDING_COLAB_TRAINING (human review first)"],
-                ["Hosted: gpt-4o-mini", "Pending", "Pending", "Pending", "Pending", "Pending", "BLOCKED_NO_API_KEY (OPENAI_API_KEY unset)"],
+                ["Base: Qwen/Qwen2.5-1.5B-Instruct", "1.2758", "40.91%", "100.00%", "48.48%", "5,838 ms / $0", "EVALUATED (Colab T4 4-bit)"],
+                ["Fine-Tuned: exp_1p5b_r16_lr2e4", "0.7468", "69.70%", "95.45%", "100.00%", "4,309 ms / $0", "EVALUATED (Colab T4 merged)"],
+                ["Hosted: gpt-4o-mini", "N/A", "N/A", "N/A", "N/A", "N/A", "BLOCKED_NO_API_KEY"],
             ],
             [1.65 * inch, 0.55 * inch, 0.72 * inch, 0.65 * inch, 0.72 * inch, 0.85 * inch, 2.06 * inch],
             styles,
         )
     )
     add_p(
-        "Human Review & Expected Failure Case Note: A test-prioritized 72-row review queue (all 66 test rows + 6 val rows "
-        "in data/finetune/human_review_sheet.csv), CLI (review_cli.py), and fast keyboard browser console (review_web.py) "
-        "are ready, with human_checked_count = 0 honestly recorded until Syed Mazhar Nisar and Adnan Ali review >= 60 rows. "
-        "Without a trained LoRA adapter, scoring falls back to rubric feature heuristics, which can under-penalize subtle "
-        "indirect competitors that share identical user pain but use distinct terminology (reason captured for fine-tuning "
-        "failure analysis once GPU weights run)."
+        "Observed Test Failure Analysis & Honest Status: Fine-tuning cut MAE by 41.5% (1.2758 to 0.7468) and raised valid KB "
+        "evidence citations from 48.48% to 100.00% (demand_pain MAE 0.4773, differentiation 0.5545, competition 0.8150). "
+        "Remaining failure cases illustrate why deterministic guardrails stay critical: on test index 2 (differentiation), "
+        "the fine-tuned model predicted 3.7 vs expected 1.4 (error 2.3) despite citing real competitor cards, and "
+        "feasibility kept MAE 1.3100 with 3/66 invalid JSON outputs overall (95.45% valid, handled by M10 schema retry and "
+        "M11 deterministic hours formula). Per project policy, human_checked_count = 0 is reported honestly."
     )
 
     add_p("6. AgenticOps, Replay, Drift, and Behaviour Verification (M13)", "H1")
@@ -306,13 +303,13 @@ def build_report(out_path: Path = OUT_PDF) -> int:
     add_p(
         "Automated suite: pytest passes 43/43 checks (unit, contract, integration, 4 behaviour fault tests, retrieval "
         "quality gate, and Phase 6 manifest tests); Vitest passes 2/2 VerdictCard component tests; production Vite build "
-        "and ruff/mypy/kubeconform pass. Remaining items requiring human identity, credentials, or external GPUs are "
-        "honestly left open: (1) human check of 60+ rows via review_web.py / data/finetune/human_review_sheet.csv, "
-        "(2) Colab T4 QLoRA training + 3-way evaluation, (3) genuine PR #1 and PR #2 review and CONTRIBUTIONS.md signing by "
-        "Adnan Ali (Adnan3974) and Syed Mazhar Nisar, and (4) GitHub Free private repo branch protection (API returns "
-        "HTTP 403). Overall, the core M1-M14 platform, deterministic M11 engine, 1,735-card hybrid RAG, AgenticOps "
-        "observability, real Jenkins Stage View pipelines, metrics-server measurements, and Calico-isolated Kubernetes "
-        "deployment are built, integrated, and genuinely verified."
+        "and ruff/mypy/kubeconform pass. Remaining items reflecting external human/credential constraints are honestly "
+        "documented: (1) human_checked_count = 0 in data/finetune (user skipped manual row checks), (2) Hosted gpt-4o-mini "
+        "comparison row = BLOCKED_NO_API_KEY, (3) PR #1 and PR #2 merged as mazhar3077 without separate Adnan3974 "
+        "approval, with docs/CONTRIBUTIONS.md signatures + instructor invites handled manually by the team, and "
+        "(4) GitHub Free private repo branch protection API returns HTTP 403. Overall, the core M1-M14 platform, "
+        "deterministic M11 engine, 1,735-card hybrid RAG, Colab T4 QLoRA scorer, AgenticOps observability, real Jenkins "
+        "Stage View pipelines, metrics-server measurements, and Calico-isolated Kubernetes deployment are built and verified."
     )
 
     # Page break before Screenshot Appendix (excluded from 10-page limit per spec)

@@ -105,6 +105,7 @@ def run_qlora_training(
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
         quantization_config=bnb_config,
+        torch_dtype=torch.float16,
         device_map="auto",
         trust_remote_code=True,
     )
@@ -113,6 +114,9 @@ def run_qlora_training(
         model,
         use_gradient_checkpointing=bool(t_cfg.get("gradient_checkpointing", True)),
     )
+    for param in model.parameters():
+        if param.dtype == torch.bfloat16:
+            param.data = param.data.to(torch.float32 if param.requires_grad else torch.float16)
 
     lora_config = LoraConfig(
         r=int(q_cfg["lora_r"]),
@@ -157,6 +161,7 @@ def run_qlora_training(
         "logging_steps": int(t_cfg.get("logging_steps", 5)),
         "seed": seed,
         "fp16": True,
+        "bf16": False,
         "report_to": "none",
     }
     if "warmup_ratio" in sft_params:
@@ -188,6 +193,9 @@ def run_qlora_training(
         trainer_kwargs["dataset_text_field"] = "text"
 
     trainer = SFTTrainer(**trainer_kwargs)
+    for param in trainer.model.parameters():
+        if param.dtype == torch.bfloat16:
+            param.data = param.data.to(torch.float32 if param.requires_grad else torch.float16)
 
     resume_ckpt = _find_latest_checkpoint(out_dir)
     train_res = trainer.train(resume_from_checkpoint=resume_ckpt)

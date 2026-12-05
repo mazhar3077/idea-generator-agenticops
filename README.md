@@ -149,5 +149,5 @@ python -m jobs.finetune.eval_models --out eval/results/finetune_comparison.json
 ## 9. Known Limitations
 
 - Private GitHub Free plan blocks branch protection rules via API (`HTTP 403`).
-- `human_checked_count` in `data/finetune/manifest.json` is `0` until team members complete genuine human review of 60+ rows (`python -m jobs.finetune.review_web --port 8765`) and run `jobs/finetune/colab_finetune.ipynb` on a Colab T4 GPU.
+- `human_checked_count` in `data/finetune/manifest.json` / `audit_report.json` is honestly `0` (user chose Option B without manual row checks), and the Hosted `gpt-4o-mini` row in `eval/results/finetune_comparison.json` records `BLOCKED_NO_API_KEY`, while Base and Fine-Tuned models were genuinely evaluated on a Colab Tesla T4 GPU.
 - Local Windows host lacks Docker Desktop, WSL2, and Java 17+, so Kubernetes (`kind` + Calico + `metrics-server`) and live Jenkins (`v2.580.3` Stage View) verification ran inside GitHub Actions Linux runners rather than on the local Windows machine.

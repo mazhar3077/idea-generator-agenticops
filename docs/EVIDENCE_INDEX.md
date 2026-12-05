@@ -54,7 +54,7 @@ Every submission artifact and screenshot listed below must be **genuine** (captu
 | Evidence ID | Requirement | Target Path | How Obtained / Verified | Status |
 |---|---|---|---|---|
 | EV-OPS-01 | Hybrid retrieval result | `eval/results/retrieval_eval.json` | Real 22-query retrieval eval (`Recall@5=1.0`, `MRR=0.9545`, `NDCG@5=0.8164` on 1,735 cards) | VERIFIED (JSON) |
-| EV-OPS-02 | Fine-tuning 3-way comparison | `eval/results/finetune_comparison.json` | Real output table (Base vs Fine-tuned vs Hosted); currently records honest GPU/API blocker | BLOCKED (COLAB RUN PENDING) |
+| EV-OPS-02 | Fine-tuning 3-way comparison | `eval/results/finetune_comparison.json`, `eval/results/train_experiments.json` | Real Colab T4 QLoRA sweep (`exp_1p5b_r16_lr2e4` `val_loss=0.8105`) + 66-row test eval: Base MAE `1.2758` / Within-1 `40.91%` / Evid `48.48%` vs Fine-Tuned MAE `0.7468` / Within-1 `69.70%` / Evid `100.00%`; Hosted `BLOCKED_NO_API_KEY` | VERIFIED (COLAB T4 GPU; HOSTED NO KEY) |
 | EV-OPS-03 | Run Trace & Replay | `eval/results/sample_trace_replay.json` | Live `run_ea7469a137` JSONL trace + `replay_trace.py` (`deterministic_match: true`, `$0.0` replay cost) | VERIFIED (JSON) |
 | EV-OPS-04 | AgenticOps Observability Dashboard | `docs/screenshots/ops_dashboard.png` | Genuine Edge capture of live `/observability` UI reading `/metrics` and `/drift` | VERIFIED |
 | EV-OPS-05 | Ingestion Drift Report | `eval/results/drift_report.json` | Real post-ingestion drift report on 1,735 KB cards (freshness, niches, verdicts) & visible in `ops_dashboard.png` | VERIFIED |
