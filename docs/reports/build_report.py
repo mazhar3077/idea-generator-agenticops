@@ -262,7 +262,8 @@ def build_report(out_path: Path = OUT_PDF) -> int:
         "Remaining failure cases illustrate why deterministic guardrails stay critical: on test index 2 (differentiation), "
         "the fine-tuned model predicted 3.7 vs expected 1.4 (error 2.3) despite citing real competitor cards, and "
         "feasibility kept MAE 1.3100 with 3/66 invalid JSON outputs overall (95.45% valid, handled by M10 schema retry and "
-        "M11 deterministic hours formula). Per project policy, human_checked_count = 0 is reported honestly."
+        "M11 deterministic hours formula). Team verification completed 70/72 queued rows (human_checked_count = 70: "
+        "mazhar3077 35, Adnan3974 35, covering all 66/66 test rows + 4 val rows)."
     )
 
     add_p("6. AgenticOps, Replay, Drift, and Behaviour Verification (M13)", "H1")
@@ -304,10 +305,10 @@ def build_report(out_path: Path = OUT_PDF) -> int:
         "Automated suite: pytest passes 43/43 checks (unit, contract, integration, 4 behaviour fault tests, retrieval "
         "quality gate, and Phase 6 manifest tests); Vitest passes 2/2 VerdictCard component tests; production Vite build "
         "and ruff/mypy/kubeconform pass. Remaining items reflecting external human/credential constraints are honestly "
-        "documented: (1) human_checked_count = 0 in data/finetune (user skipped manual row checks), (2) Hosted gpt-4o-mini "
-        "comparison row = BLOCKED_NO_API_KEY, (3) PR #1 and PR #2 merged as mazhar3077 without separate Adnan3974 "
+        "documented: (1) Hosted gpt-4o-mini comparison row = BLOCKED_NO_API_KEY (Base & Fine-Tuned evaluated on Colab T4; "
+        "70/72 rows human-checked), (2) PR #1 and PR #2 merged as mazhar3077 without separate Adnan3974 "
         "approval, with docs/CONTRIBUTIONS.md signatures + instructor invites handled manually by the team, and "
-        "(4) GitHub Free private repo branch protection API returns HTTP 403. Overall, the core M1-M14 platform, "
+        "(3) GitHub Free private repo branch protection API returns HTTP 403. Overall, the core M1-M14 platform, "
         "deterministic M11 engine, 1,735-card hybrid RAG, Colab T4 QLoRA scorer, AgenticOps observability, real Jenkins "
         "Stage View pipelines, metrics-server measurements, and Calico-isolated Kubernetes deployment are built and verified."
     )

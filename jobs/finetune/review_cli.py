@@ -24,13 +24,20 @@ def import_human_review_csv(
     with cp.open("r", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             checked = str(row.get("human_checked", "")).strip().upper() in ("TRUE", "1", "YES")
+            uncertain = str(row.get("uncertain", "")).strip().upper() in ("TRUE", "1", "YES")
+            inspected = str(row.get("evidence_inspected", "TRUE")).strip().upper() in ("TRUE", "1", "YES", "")
             reviewer = str(row.get("reviewer_github", "")).strip()
-            if checked and reviewer:
+            if checked and not uncertain and inspected and reviewer:
                 updates[row["example_id"]] = {
                     "score": float(row["human_score"]),
                     "confidence": float(row["human_confidence"]),
                     "reason": str(row["human_reason"]).strip(),
                     "reviewer": reviewer,
+                    "reviewed_at": str(row.get("reviewed_at") or "").strip(),
+                    "review_decision": str(row.get("review_decision") or "").strip(),
+                    "evidence_flag": str(row.get("evidence_flag") or "FALSE").strip().upper() == "TRUE",
+                    "reasoning_flag": str(row.get("reasoning_flag") or "FALSE").strip().upper() == "TRUE",
+                    "notes": str(row.get("notes") or "").strip(),
                 }
 
     reviewed_records: list[dict[str, Any]] = []
@@ -48,13 +55,28 @@ def import_human_review_csv(
             if eid in updates:
                 u = updates[eid]
                 ans = json.loads(obj["messages"][2]["content"])
+                if "original_proposed" not in obj:
+                    obj["original_proposed"] = {
+                        "score": ans.get("score"),
+                        "confidence": ans.get("confidence"),
+                        "reason": ans.get("reason"),
+                        "evidence_ids": ans.get("evidence_ids"),
+                        "abstained": ans.get("abstained", False),
+                    }
                 ans["score"] = u["score"]
                 ans["confidence"] = u["confidence"]
                 ans["reason"] = u["reason"]
                 obj["messages"][2]["content"] = json.dumps(ans, ensure_ascii=False)
                 obj["human_checked"] = True
                 obj["reviewer"] = u["reviewer"]
-                obj["reviewed_at"] = now
+                obj["reviewed_at"] = u["reviewed_at"] or now
+                obj["review_decision"] = u["review_decision"] or (
+                    "accepted" if float(ans["score"]) == float(obj["original_proposed"]["score"]) else "corrected"
+                )
+                obj["evidence_flag"] = u["evidence_flag"]
+                obj["reasoning_flag"] = u["reasoning_flag"]
+                if u["notes"]:
+                    obj["reviewer_notes"] = u["notes"]
                 reviewed_records.append(obj)
             new_lines.append(json.dumps(obj, ensure_ascii=False))
         spath.write_text("\n".join(new_lines) + "\n", encoding="utf-8")

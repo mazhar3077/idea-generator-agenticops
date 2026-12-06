@@ -149,7 +149,7 @@ python -m jobs.finetune.eval_models --out eval/results/finetune_comparison.json
 ## 9. Known Limitations
 
 - Private GitHub Free plan blocks branch protection rules via API (`HTTP 403`).
-- `human_checked_count` in `data/finetune/manifest.json` / `audit_report.json` is honestly `0` (genuine human review of 60+ rows via `python -m jobs.finetune.review_web --port 8765` not yet performed).
+- `human_checked_count` in `data/finetune/manifest.json` / `validate_dataset.py` is `70` (`mazhar3077: 35`, `Adnan3974: 35` across `66/66` test + `4` val rows via `review_web.py`).
 - Hosted `gpt-4o-mini` row in `eval/results/finetune_comparison.json` records `BLOCKED_NO_API_KEY` (Base and Fine-Tuned ran on Colab T4). To complete the Hosted column (~`0.01 USD` estimated for 66 test prompts at OpenAI `gpt-4o-mini` rates), set `OPENAI_API_KEY` in environment and re-run `python -m jobs.finetune.eval_models --out eval/results/finetune_comparison.json`.
 - PR #1 (`ad48a66`) and PR #2 (`498103e`, 23/23 CI checks green) were merged into `main` under `mazhar3077` without separate `Adnan3974` GitHub PR approval; `docs/CONTRIBUTIONS.md` signatures and instructor collaborator invites remain manual.
 - Local Windows host lacks Docker Desktop, WSL2, and Java 17+, so Kubernetes (`kind` + Calico + `metrics-server`) and live Jenkins (`v2.580.3` Stage View) verification ran inside GitHub Actions Linux runners rather than on the local Windows machine.

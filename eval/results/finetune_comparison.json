@@ -1,7 +1,7 @@
 {
   "test_examples": 66,
   "test_ideas": 11,
-  "human_checked_in_test": 0,
+  "human_checked_in_test": 66,
   "models": {
     "base": {
       "evaluated_examples": 66,

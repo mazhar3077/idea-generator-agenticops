@@ -75,7 +75,6 @@
   "honest_blockers": {
     "branch_protection": "GitHub branch protection API returns HTTP 403 on Free private repository.",
     "partner_review": "PR #1 and PR #2 were merged cleanly into main by mazhar3077 without separate Adnan3974 GitHub PR approval; docs/CONTRIBUTIONS.md signatures remain blank for genuine team signing.",
-    "human_finetune_rows": "human_checked_count=0 kept honest per project integrity policy (60+ rows require genuine human review via review_web.py / human_review_sheet.csv).",
     "hosted_model_eval": "gpt-4o-mini comparison row in eval/results/finetune_comparison.json is BLOCKED_NO_API_KEY (OPENAI_API_KEY unset; Colab T4 evaluated Base and Fine-Tuned models)."
   }
 }

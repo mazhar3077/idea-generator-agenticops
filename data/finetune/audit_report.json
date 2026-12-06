@@ -6,7 +6,7 @@
   "duplicates_removed": 0,
   "anomalies_found": 0,
   "invalid_evidence_ids": 0,
-  "human_checked_count": 0,
+  "human_checked_count": 70,
   "review_sheet_composition": {
     "test_rows": 66,
     "val_rows": 6,
