@@ -186,9 +186,97 @@
       "model": "/content/scd_finetune/outputs/best-scorer-merged"
     },
     "hosted": {
-      "model": "gpt-4o-mini",
-      "status": "BLOCKED_NO_API_KEY",
-      "reason": "OPENAI_API_KEY not configured in environment."
+      "evaluated_examples": 66,
+      "mae": 1.5846,
+      "within_1_pt_acc": 0.4545,
+      "json_validity_rate": 0.9848,
+      "evidence_id_validity_rate": 1.0,
+      "avg_latency_ms": 969.47,
+      "cost_per_score_usd": 0.0,
+      "per_dimension": {
+        "competition": {
+          "count": 11,
+          "mae": 0.775,
+          "within_1_pt_acc": 0.5455,
+          "json_validity_rate": 0.9091
+        },
+        "demand_pain": {
+          "count": 11,
+          "mae": 0.7273,
+          "within_1_pt_acc": 0.8182,
+          "json_validity_rate": 1.0
+        },
+        "differentiation": {
+          "count": 11,
+          "mae": 0.9727,
+          "within_1_pt_acc": 0.6364,
+          "json_validity_rate": 1.0
+        },
+        "feasibility": {
+          "count": 11,
+          "mae": 2.6545,
+          "within_1_pt_acc": 0.2727,
+          "json_validity_rate": 1.0
+        },
+        "learning": {
+          "count": 11,
+          "mae": 2.2955,
+          "within_1_pt_acc": 0.1818,
+          "json_validity_rate": 1.0
+        },
+        "risk": {
+          "count": 11,
+          "mae": 2.0091,
+          "within_1_pt_acc": 0.2727,
+          "json_validity_rate": 1.0
+        }
+      },
+      "failure_cases": [
+        {
+          "index": 4,
+          "dimension": "risk",
+          "predicted_score": 3.0,
+          "expected_score": 4.2,
+          "abs_error": 1.2,
+          "reason": "The project faces typical developer tools market risks, including heavy competition and the challenge of getting teams to adopt a new platform for customer experience and webhooks/"
+        },
+        {
+          "index": 5,
+          "dimension": "learning",
+          "predicted_score": 1.0,
+          "expected_score": 3.15,
+          "abs_error": 2.15,
+          "reason": "The evidence shows that Hoss is an existing developer experience platform used by real companies (like Xendit, AssemblyAI, and Zentail). There is no evidence provided regarding the"
+        },
+        {
+          "index": 7,
+          "dimension": "competition",
+          "predicted_score": 0.0,
+          "expected_score": 1.75,
+          "abs_error": 1.75,
+          "reason": "The provided evidence describes the core product functionality (native SaaS integrations, Python-powered transformation layer) but lacks any information regarding competitors, mark"
+        },
+        {
+          "index": 8,
+          "dimension": "differentiation",
+          "predicted_score": 2.0,
+          "expected_score": 3.4,
+          "abs_error": 1.4,
+          "reason": "The idea proposes local CLI caching and a fast setup workflow for hotglue, but this is a minor workflow addition to an existing category of embedded integration tools rather than a"
+        },
+        {
+          "index": 11,
+          "dimension": "learning",
+          "predicted_score": 3.0,
+          "expected_score": 4.3,
+          "abs_error": 1.3,
+          "reason": "The student project involves building developer tools for embedding SaaS integrations and handling Python-powered transformation layers, which provides moderate technical and domai"
+        }
+      ],
+      "status": "EVALUATED",
+      "model": "gemini-3.5-flash-lite (Google AI Studio Free Tier)",
+      "successful_requests": 66,
+      "failed_requests": 0
     }
   }
 }

@@ -14,7 +14,7 @@
 | `.github/workflows/pr-checks.yml` | 3476 | `814aa71182368a85...` | GitHub Actions CI/CD verification workflow |
 | `.gitignore` | 735 | `758cb406354185e5...` | Root project configuration, build, or setup guide |
 | `Jenkinsfile` | 5834 | `d23036073049e0eb...` | Root project configuration, build, or setup guide |
-| `README.md` | 9322 | `ecfe8d8d87825d3e...` | Root project configuration, build, or setup guide |
+| `README.md` | 9184 | `12338c955360a3ba...` | Root project configuration, build, or setup guide |
 | `config/budgets.yaml` | 189 | `2e902d3e9844fdc4...` | Versioned Pydantic contract, scoring rubric, prompt, or config |
 | `config/verdict_config.yaml` | 1029 | `b722063529099905...` | Versioned Pydantic contract, scoring rubric, prompt, or config |
 | `data/finetune/ai_review_drafts.json` | 398411 | `d0a96397d209c465...` | KB snapshot or M10t fine-tuning split / review sheet |
@@ -31,18 +31,18 @@
 | `docker-compose.yml` | 2418 | `f6bd5f0c86f3f9f5...` | Root project configuration, build, or setup guide |
 | `docs/AI_USAGE_LOG.md` | 4045 | `9bd298983900db3b...` | Project documentation, traceability, evidence index, or team record |
 | `docs/CONTRIBUTIONS.md` | 1722 | `462704bfad9cf2a2...` | Project documentation, traceability, evidence index, or team record |
-| `docs/EVIDENCE_INDEX.md` | 6473 | `b2109a5e844352ec...` | Project documentation, traceability, evidence index, or team record |
-| `docs/REQUIREMENTS_TRACEABILITY.md` | 44188 | `8ff61d9d88f79be6...` | Project documentation, traceability, evidence index, or team record |
-| `docs/SUBMISSION_CHECKLIST.md` | 5250 | `44575057cf43b4aa...` | Project documentation, traceability, evidence index, or team record |
+| `docs/EVIDENCE_INDEX.md` | 6480 | `f09004e035a3a8ba...` | Project documentation, traceability, evidence index, or team record |
+| `docs/REQUIREMENTS_TRACEABILITY.md` | 44210 | `72d48feaa3fdedd3...` | Project documentation, traceability, evidence index, or team record |
+| `docs/SUBMISSION_CHECKLIST.md` | 5248 | `607a5bfeb148400e...` | Project documentation, traceability, evidence index, or team record |
 | `docs/architecture/ARCHITECTURE.md` | 28341 | `019bc0a6b4f564f0...` | Project documentation, traceability, evidence index, or team record |
 | `docs/architecture/DEPLOYMENT_NOTES.md` | 173 | `608c54641250bdd4...` | Project documentation, traceability, evidence index, or team record |
 | `docs/architecture/DOCKER_INVENTORY.md` | 4874 | `c5a35828ef688dd5...` | Project documentation, traceability, evidence index, or team record |
 | `docs/architecture/K8S_INVENTORY.md` | 6047 | `5418e111ced12254...` | Project documentation, traceability, evidence index, or team record |
 | `docs/decisions/001-hybrid-rag.md` | 1269 | `53391765f02ec5c2...` | Architecture Design Decision Record (ADR) |
 | `docs/decisions/002-deterministic-verdict.md` | 1591 | `b67f7f07c0eecec5...` | Architecture Design Decision Record (ADR) |
-| `docs/decisions/003-qlora-scoring-model.md` | 2431 | `5bcfe0a745eafb57...` | Architecture Design Decision Record (ADR) |
-| `docs/reports/build_report.py` | 21243 | `079a3708b1ea75a8...` | Final academic project report PDF / generator |
-| `docs/reports/final_report.pdf` | 1336933 | `6c186f592d0c4ad8...` | Final academic project report PDF / generator |
+| `docs/decisions/003-qlora-scoring-model.md` | 2557 | `5c183ab24965a6fa...` | Architecture Design Decision Record (ADR) |
+| `docs/reports/build_report.py` | 21404 | `c5619be266bf7488...` | Final academic project report PDF / generator |
+| `docs/reports/final_report.pdf` | 1337023 | `67dc4506a98f5649...` | Final academic project report PDF / generator |
 | `docs/screenshots/jenkins_failing.png` | 85318 | `671b0781e2aa3296...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/jenkins_green.png` | 84200 | `97aef7ee065401eb...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/jenkins_stage_view.png` | 130484 | `4324cb293bf85e3e...` | Genuine UI / Observability / Jenkins execution screenshot |
@@ -55,7 +55,7 @@
 | `docs/screenshots/ui_verdict_card.png` | 170893 | `07d17f23adb8f486...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/ui_whatif_v2.png` | 215318 | `dd0a5c804a1620d7...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `eval/results/drift_report.json` | 861 | `7b7b00d4daa10b2f...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
-| `eval/results/finetune_comparison.json` | 6682 | `089265217eb843d3...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
+| `eval/results/finetune_comparison.json` | 9918 | `b389a34189d3c91c...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
 | `eval/results/full_eval_report.json` | 7115 | `4cdb6c0b9d5b4cf8...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
 | `eval/results/ingestion_stats.json` | 337 | `504d4850b2399e4c...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
 | `eval/results/jenkins_verification/jenkins_api.log` | 400 | `ced48616e7959ea9...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
@@ -69,7 +69,7 @@
 | `eval/results/k8s_verification/smoke_test.log` | 727 | `5311118519052797...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
 | `eval/results/merge_conflict_evidence.txt` | 678 | `ac9affa7e41d881a...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
 | `eval/results/ops_sanity_eval.json` | 720 | `4b235a06c839162e...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
-| `eval/results/platform_ci_evidence.json` | 5008 | `1de5daad991cc513...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
+| `eval/results/platform_ci_evidence.json` | 4818 | `3286dab5bd689c7b...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
 | `eval/results/retrieval_eval.json` | 504 | `683c238251025a90...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
 | `eval/results/sample_trace_replay.json` | 432 | `609b24dbe3ead93d...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
 | `eval/results/train_experiments.json` | 2096 | `9e624534e3fc77a4...` | Observed evaluation JSON result, CI summary, or cluster/Jenkins log |
@@ -88,7 +88,7 @@
 | `jobs/finetune/build_dataset.py` | 16338 | `10641d471e3c5ff7...` | Batch job (ingestion, finetune, evaluation, migrations) or Dockerfile |
 | `jobs/finetune/colab_finetune.ipynb` | 7337 | `9318cf52d3237cc9...` | Batch job (ingestion, finetune, evaluation, migrations) or Dockerfile |
 | `jobs/finetune/config.yaml` | 1798 | `18ee90935c78b965...` | Batch job (ingestion, finetune, evaluation, migrations) or Dockerfile |
-| `jobs/finetune/eval_models.py` | 12250 | `d06c6e536db26857...` | Batch job (ingestion, finetune, evaluation, migrations) or Dockerfile |
+| `jobs/finetune/eval_models.py` | 17995 | `c8d93858370a5cb9...` | Batch job (ingestion, finetune, evaluation, migrations) or Dockerfile |
 | `jobs/finetune/generate_review_drafts.py` | 19764 | `2f8b51494371d117...` | Batch job (ingestion, finetune, evaluation, migrations) or Dockerfile |
 | `jobs/finetune/review_cli.py` | 6668 | `d8eb1429aadb8147...` | Batch job (ingestion, finetune, evaluation, migrations) or Dockerfile |
 | `jobs/finetune/review_web.py` | 29856 | `84167ff2b97d1fbd...` | Batch job (ingestion, finetune, evaluation, migrations) or Dockerfile |
@@ -284,5 +284,5 @@
 | `tests/unit/test_tool_layer_sanitizer.py` | 3147 | `1ea1710c6c243e80...` | Automated unit, contract, behaviour, or integration test suite |
 | `tests/unit/test_verdict_engine.py` | 9691 | `e4aee783e91ec407...` | Automated unit, contract, behaviour, or integration test suite |
 
-**Archive SHA-256:** `8924552199b87eaba2478c41e7d23cbab1d8efd74d6721320d8234c646cad48c`
-**Archive Size (Bytes):** 3802371
+**Archive SHA-256:** `7aff927ee2fcc794bdf4327171eb9a4215ee41010befc740fb0256bd7854fa23`
+**Archive Size (Bytes):** 3804194

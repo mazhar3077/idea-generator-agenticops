@@ -216,14 +216,116 @@ def _evaluate_hosted_openai(
     return res
 
 
+def _load_checkpoint(ckpt_path: Path) -> dict[str, dict[str, Any]]:
+    if not ckpt_path.exists():
+        return {}
+    records: dict[str, dict[str, Any]] = {}
+    for line in ckpt_path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            obj = json.loads(line)
+            records[str(obj["example_id"])] = obj
+    return records
+
+
+def _append_checkpoint(ckpt_path: Path, item: dict[str, Any]) -> None:
+    ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+    with ckpt_path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(item, ensure_ascii=False) + "\n")
+
+
+def _evaluate_hosted_gemini(
+    test_rows: list[dict[str, Any]],
+    valid_kb_cards: set[str],
+    api_key: str,
+    model: str = "gemini-3.5-flash-lite",
+    checkpoint_path: Path = Path("eval/results/hosted_checkpoint.jsonl"),
+    pace_sec: float = 1.5,
+) -> dict[str, Any]:
+    """Evaluate Gemini Free Tier model on test_rows with safe per-row checkpointing & 429 backoff."""
+    done = _load_checkpoint(checkpoint_path)
+    preds: list[dict[str, Any]] = []
+    truths: list[dict[str, Any]] = []
+    dims: list[str] = []
+    lats: list[float] = []
+    costs: list[float] = []
+    ok_requests = 0
+    failed_requests = 0
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    with httpx.Client(timeout=30.0) as client:
+        for row in test_rows:
+            eid = str(row["example_id"])
+            truths.append(json.loads(row["messages"][2]["content"]))
+            dims.append(str(row.get("dimension", "unknown")))
+            if eid in done and done[eid].get("ok"):
+                rec = done[eid]
+                preds.append({"raw_text": rec["raw_text"]})
+                lats.append(float(rec["latency_ms"]))
+                costs.append(0.0)
+                ok_requests += 1
+                continue
+
+            sys_txt = str(row["messages"][0]["content"])
+            usr_txt = str(row["messages"][1]["content"])
+            body = {
+                "systemInstruction": {"parts": [{"text": sys_txt}]},
+                "contents": [{"role": "user", "parts": [{"text": usr_txt}]}],
+                "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
+            }
+            raw = ""
+            err_msg = ""
+            lat_ms = 0.0
+            for attempt in range(4):
+                t0 = time.perf_counter()
+                try:
+                    resp = client.post(url, params={"key": api_key}, json=body)
+                    lat_ms = (time.perf_counter() - t0) * 1000.0
+                    if resp.status_code == 429:
+                        time.sleep(min(30.0, 2.0 ** (attempt + 1)))
+                        continue
+                    resp.raise_for_status()
+                    data = resp.json()
+                    raw = data["candidates"][0]["content"]["parts"][0]["text"]
+                    err_msg = ""
+                    break
+                except Exception as exc:
+                    lat_ms = (time.perf_counter() - t0) * 1000.0
+                    err_msg = str(exc)
+                    if attempt < 3:
+                        time.sleep(2.0 ** (attempt + 1))
+
+            if raw and not err_msg:
+                ok_requests += 1
+                preds.append({"raw_text": raw})
+                _append_checkpoint(
+                    checkpoint_path,
+                    {"example_id": eid, "model": model, "ok": True, "raw_text": raw, "latency_ms": round(lat_ms, 2)},
+                )
+            else:
+                failed_requests += 1
+                preds.append({"raw_text": "", "error": err_msg or "Request failed"})
+            lats.append(lat_ms)
+            costs.append(0.0)
+            if pace_sec > 0:
+                time.sleep(pace_sec)
+
+    res = compute_eval_metrics(preds, truths, valid_kb_cards, lats, costs, dimensions=dims)
+    res["status"] = "EVALUATED" if failed_requests == 0 else ("PARTIAL" if ok_requests > 0 else "FAILED")
+    res["model"] = f"{model} (Google AI Studio Free Tier)"
+    res["successful_requests"] = ok_requests
+    res["failed_requests"] = failed_requests
+    return res
+
+
 def run_three_way_evaluation(
     test_path: str | Path = "data/finetune/test.jsonl",
     snapshot_path: str | Path = "data/snapshots/kb_cards.jsonl",
     base_model_id: str = "Qwen/Qwen2.5-1.5B-Instruct",
     finetuned_path: str = "models/qwen2.5-1.5b-scorer-merged",
     out_path: str | Path = "eval/results/finetune_comparison.json",
+    hosted_model: str = "gemini-3.5-flash-lite",
 ) -> dict[str, Any]:
-    """Run honest 3-way comparison; marks models UNAVAILABLE if weights/GPU/API key are absent."""
+    """Run honest 3-way comparison; preserves prior GPU evaluations when running hosted-only locally."""
     tfile = Path(test_path)
     if not tfile.exists():
         raise FileNotFoundError(f"Test split not found: {tfile}")
@@ -235,6 +337,14 @@ def run_three_way_evaluation(
         for line in sfile.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 valid_cards.add(json.loads(line)["id"])
+
+    out_f = Path(out_path)
+    prior_models: dict[str, Any] = {}
+    if out_f.exists():
+        try:
+            prior_models = dict((json.loads(out_f.read_text(encoding="utf-8")) or {}).get("models") or {})
+        except Exception:
+            prior_models = {}
 
     human_checked_in_test = sum(1 for r in test_rows if r.get("human_checked") is True and r.get("reviewer"))
     report: dict[str, Any] = {
@@ -253,6 +363,8 @@ def run_three_way_evaluation(
 
     if has_cuda:
         report["models"]["base"] = _evaluate_hf_gpu(base_model_id, test_rows, valid_cards, load_in_4bit=True)
+    elif (prior_models.get("base") or {}).get("status") == "EVALUATED":
+        report["models"]["base"] = prior_models["base"]
     else:
         report["models"]["base"] = {
             "model": base_model_id,
@@ -262,6 +374,8 @@ def run_three_way_evaluation(
 
     if has_cuda and Path(finetuned_path).exists():
         report["models"]["finetuned"] = _evaluate_hf_gpu(finetuned_path, test_rows, valid_cards, load_in_4bit=False)
+    elif (prior_models.get("finetuned") or {}).get("status") == "EVALUATED":
+        report["models"]["finetuned"] = prior_models["finetuned"]
     else:
         report["models"]["finetuned"] = {
             "model": finetuned_path,
@@ -269,17 +383,34 @@ def run_three_way_evaluation(
             "reason": "Fine-tuned weights or CUDA GPU unavailable locally; train via jobs/finetune/colab_finetune.ipynb.",
         }
 
-    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
-    if openai_key:
+    def _read_dotenv_var(name: str) -> str:
+        env_p = Path(".env")
+        if not env_p.exists():
+            return ""
+        for line in env_p.read_text(encoding="utf-8").splitlines():
+            s = line.strip()
+            if s and not s.startswith("#") and s.startswith(f"{name}="):
+                return s.split("=", 1)[1].strip().strip('"').strip("'")
+        return ""
+
+    gemini_key = (
+        os.getenv("GEMINI_API_KEY", "").strip()
+        or os.getenv("GOOGLE_API_KEY", "").strip()
+        or _read_dotenv_var("GEMINI_API_KEY")
+        or _read_dotenv_var("GOOGLE_API_KEY")
+    )
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip() or _read_dotenv_var("OPENAI_API_KEY")
+    if gemini_key:
+        report["models"]["hosted"] = _evaluate_hosted_gemini(test_rows, valid_cards, gemini_key, model=hosted_model)
+    elif openai_key:
         report["models"]["hosted"] = _evaluate_hosted_openai(test_rows, valid_cards, openai_key)
     else:
         report["models"]["hosted"] = {
-            "model": "gpt-4o-mini",
+            "model": hosted_model,
             "status": "BLOCKED_NO_API_KEY",
-            "reason": "OPENAI_API_KEY not configured in environment.",
+            "reason": "GEMINI_API_KEY / OPENAI_API_KEY not configured in environment.",
         }
 
-    out_f = Path(out_path)
     out_f.parent.mkdir(parents=True, exist_ok=True)
     out_f.write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
@@ -290,6 +421,7 @@ def main() -> None:
     parser.add_argument("--test-path", default="data/finetune/test.jsonl")
     parser.add_argument("--base-model", default="Qwen/Qwen2.5-1.5B-Instruct")
     parser.add_argument("--finetuned-path", default="models/qwen2.5-1.5b-scorer-merged")
+    parser.add_argument("--hosted-model", default="gemini-3.5-flash-lite")
     parser.add_argument("--out", default="eval/results/finetune_comparison.json")
     args = parser.parse_args()
     res = run_three_way_evaluation(
@@ -297,6 +429,7 @@ def main() -> None:
         base_model_id=args.base_model,
         finetuned_path=args.finetuned_path,
         out_path=args.out,
+        hosted_model=args.hosted_model,
     )
     print(json.dumps(res, indent=2))
 

@@ -250,7 +250,7 @@ def build_report(out_path: Path = OUT_PDF) -> int:
                 ["Model Variant (66 Test Rows)", "MAE", "Within-1-Pt", "JSON Valid", "Evid ID Valid", "Latency / Cost", "Execution Status"],
                 ["Base: Qwen/Qwen2.5-1.5B-Instruct", "1.2758", "40.91%", "100.00%", "48.48%", "5,838 ms / $0", "EVALUATED (Colab T4 4-bit)"],
                 ["Fine-Tuned: exp_1p5b_r16_lr2e4", "0.7468", "69.70%", "95.45%", "100.00%", "4,309 ms / $0", "EVALUATED (Colab T4 merged)"],
-                ["Hosted: gpt-4o-mini", "N/A", "N/A", "N/A", "N/A", "N/A", "BLOCKED_NO_API_KEY"],
+                ["Hosted: gemini-3.5-flash-lite", "1.5846", "45.45%", "98.48%", "100.00%", "969 ms / $0", "EVALUATED (AI Studio Free)"],
             ],
             [1.65 * inch, 0.55 * inch, 0.72 * inch, 0.65 * inch, 0.72 * inch, 0.85 * inch, 2.06 * inch],
             styles,
@@ -262,7 +262,9 @@ def build_report(out_path: Path = OUT_PDF) -> int:
         "Remaining failure cases illustrate why deterministic guardrails stay critical: on test index 2 (differentiation), "
         "the fine-tuned model predicted 3.7 vs expected 1.4 (error 2.3) despite citing real competitor cards, and "
         "feasibility kept MAE 1.3100 with 3/66 invalid JSON outputs overall (95.45% valid, handled by M10 schema retry and "
-        "M11 deterministic hours formula). Team verification completed 70/72 queued rows (human_checked_count = 70: "
+        "M11 deterministic hours formula). Compared against zero-shot Hosted gemini-3.5-flash-lite (MAE 1.5846, 969 ms, "
+        "$0 Free Tier), the fine-tuned 1.5B scorer doubled accuracy on profile-bound dimensions (feasibility MAE 1.31 vs 2.65, "
+        "learning 0.48 vs 2.30, risk 0.92 vs 2.01). Team verification completed 70/72 queued rows (human_checked_count = 70: "
         "mazhar3077 35, Adnan3974 35, covering all 66/66 test rows + 4 val rows)."
     )
 
@@ -305,10 +307,9 @@ def build_report(out_path: Path = OUT_PDF) -> int:
         "Automated suite: pytest passes 43/43 checks (unit, contract, integration, 4 behaviour fault tests, retrieval "
         "quality gate, and Phase 6 manifest tests); Vitest passes 2/2 VerdictCard component tests; production Vite build "
         "and ruff/mypy/kubeconform pass. Remaining items reflecting external human/credential constraints are honestly "
-        "documented: (1) Hosted gpt-4o-mini comparison row = BLOCKED_NO_API_KEY (Base & Fine-Tuned evaluated on Colab T4; "
-        "70/72 rows human-checked), (2) PR #1 and PR #2 merged as mazhar3077 without separate Adnan3974 "
+        "documented: (1) PR #1 and PR #2 merged as mazhar3077 without separate Adnan3974 "
         "approval, with docs/CONTRIBUTIONS.md signatures + instructor invites handled manually by the team, and "
-        "(3) GitHub Free private repo branch protection API returns HTTP 403. Overall, the core M1-M14 platform, "
+        "(2) GitHub Free private repo branch protection API returns HTTP 403. Overall, the core M1-M14 platform, "
         "deterministic M11 engine, 1,735-card hybrid RAG, Colab T4 QLoRA scorer, AgenticOps observability, real Jenkins "
         "Stage View pipelines, metrics-server measurements, and Calico-isolated Kubernetes deployment are built and verified."
     )
