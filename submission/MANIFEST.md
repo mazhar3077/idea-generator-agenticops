@@ -2,7 +2,7 @@
 
 **Archive:** `24i-3077_24i-3129_SCD_Project.zip`  
 **Team:** Syed Mazhar Nisar (24i-3077), Adnan Ali (24i-3129)  
-**Total Included Files:** 280
+**Total Included Files:** 283
 
 | File Path | Size (Bytes) | SHA-256 | Purpose |
 |---|---|---|---|
@@ -30,8 +30,8 @@
 | `data/snapshots/kb_cards.jsonl` | 3358926 | `c5a5cfe3797a745b...` | KB snapshot or M10t fine-tuning split / review sheet |
 | `docker-compose.yml` | 2418 | `f6bd5f0c86f3f9f5...` | Root project configuration, build, or setup guide |
 | `docs/AI_USAGE_LOG.md` | 4045 | `9bd298983900db3b...` | Project documentation, traceability, evidence index, or team record |
-| `docs/CONTRIBUTIONS.md` | 1932 | `60a9b336071b5780...` | Project documentation, traceability, evidence index, or team record |
-| `docs/EVIDENCE_INDEX.md` | 6696 | `34329862c483a4dd...` | Project documentation, traceability, evidence index, or team record |
+| `docs/CONTRIBUTIONS.md` | 2052 | `3bc09a370591b073...` | Project documentation, traceability, evidence index, or team record |
+| `docs/EVIDENCE_INDEX.md` | 6905 | `2ff7b8a63f370c2c...` | Project documentation, traceability, evidence index, or team record |
 | `docs/REQUIREMENTS_TRACEABILITY.md` | 44194 | `a3a478ab575222cd...` | Project documentation, traceability, evidence index, or team record |
 | `docs/SUBMISSION_CHECKLIST.md` | 5292 | `8585e568b0539308...` | Project documentation, traceability, evidence index, or team record |
 | `docs/architecture/ARCHITECTURE.md` | 28341 | `019bc0a6b4f564f0...` | Project documentation, traceability, evidence index, or team record |
@@ -41,11 +41,13 @@
 | `docs/decisions/001-hybrid-rag.md` | 1269 | `53391765f02ec5c2...` | Architecture Design Decision Record (ADR) |
 | `docs/decisions/002-deterministic-verdict.md` | 1591 | `b67f7f07c0eecec5...` | Architecture Design Decision Record (ADR) |
 | `docs/decisions/003-qlora-scoring-model.md` | 2557 | `5c183ab24965a6fa...` | Architecture Design Decision Record (ADR) |
-| `docs/reports/build_report.py` | 22166 | `aa77bb70c123693b...` | Final academic project report PDF / generator |
-| `docs/reports/final_report.pdf` | 1610556 | `4dac5554af1043c2...` | Final academic project report PDF / generator |
+| `docs/reports/build_report.py` | 22720 | `f6ecbba1a54d148c...` | Final academic project report PDF / generator |
+| `docs/reports/final_report.pdf` | 1760390 | `8bcfcc5f5ec913f4...` | Final academic project report PDF / generator |
 | `docs/screenshots/github_actions_failing.png` | 103636 | `67f047d0cf8548bb...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/github_actions_green.png` | 103873 | `206ec67fe6a877c0...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/github_merge_conflict_pr.png` | 103793 | `0ffc5bae52befa1c...` | Genuine UI / Observability / Jenkins execution screenshot |
+| `docs/screenshots/github_protected_branches.png` | 63329 | `8f1aab7c6a4abee4...` | Genuine UI / Observability / Jenkins execution screenshot |
+| `docs/screenshots/github_protected_main_pr.png` | 103026 | `d9e60bdbc0429258...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/jenkins_failing.png` | 85318 | `671b0781e2aa3296...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/jenkins_green.png` | 84200 | `97aef7ee065401eb...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/jenkins_stage_view.png` | 130484 | `4324cb293bf85e3e...` | Genuine UI / Observability / Jenkins execution screenshot |
@@ -278,6 +280,7 @@
 | `tests/integration/test_phase1_e2e.py` | 6968 | `080c03a44821f8c4...` | Automated unit, contract, behaviour, or integration test suite |
 | `tests/integration/test_phase2_3_pipeline.py` | 7575 | `63078c9f7889bc8f...` | Automated unit, contract, behaviour, or integration test suite |
 | `tests/unit/test_cache_keys.py` | 1124 | `07fb55bd66f42e86...` | Automated unit, contract, behaviour, or integration test suite |
+| `tests/unit/test_contributions_and_eval_sanity.py` | 1557 | `3198b33f7a18466f...` | Automated unit, contract, behaviour, or integration test suite |
 | `tests/unit/test_finetune_and_scoring_model.py` | 7077 | `485668e2378305bd...` | Automated unit, contract, behaviour, or integration test suite |
 | `tests/unit/test_niche_debate_validators_ops.py` | 8169 | `40d2540cc7f3cc53...` | Automated unit, contract, behaviour, or integration test suite |
 | `tests/unit/test_phase5_eval_and_tuning.py` | 4164 | `e07d2b1e0d35a394...` | Automated unit, contract, behaviour, or integration test suite |
@@ -287,5 +290,5 @@
 | `tests/unit/test_tool_layer_sanitizer.py` | 3147 | `1ea1710c6c243e80...` | Automated unit, contract, behaviour, or integration test suite |
 | `tests/unit/test_verdict_engine.py` | 9691 | `e4aee783e91ec407...` | Automated unit, contract, behaviour, or integration test suite |
 
-**Archive SHA-256:** `064ae50c63653932d4acfc05f1fff4ed689a4943459a18f76abaa1831106d809`
-**Archive Size (Bytes):** 4308747
+**Archive SHA-256:** `f49762565e57432c7498a32ae6165d6cdebecc16def01b7903804a4f787541ec`
+**Archive Size (Bytes):** 4583346
