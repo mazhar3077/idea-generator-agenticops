@@ -306,36 +306,41 @@ def build_report(out_path: Path = OUT_PDF) -> int:
     add_p(
         "Automated suite: pytest passes 43/43 checks (unit, contract, integration, 4 behaviour fault tests, retrieval "
         "quality gate, and Phase 6 manifest tests); Vitest passes 2/2 VerdictCard component tests; production Vite build "
-        "and ruff/mypy/kubeconform pass. Remaining items reflecting external human/credential constraints are honestly "
-        "documented: (1) PR #1 and PR #2 merged as mazhar3077 without separate Adnan3974 "
-        "approval, with docs/CONTRIBUTIONS.md signatures + instructor invites handled manually by the team, and "
-        "(2) GitHub Free private repo branch protection API returns HTTP 403. Overall, the core M1-M14 platform, "
-        "deterministic M11 engine, 1,735-card hybrid RAG, Colab T4 QLoRA scorer, AgenticOps observability, real Jenkins "
-        "Stage View pipelines, metrics-server measurements, and Calico-isolated Kubernetes deployment are built and verified."
+        "and ruff/mypy/kubeconform pass. Repository governance and team audit: the repository is public for marker access, "
+        "main branch protection is enforced (enforce_admins: true, 1 required PR approval, required status checks: "
+        "lint-type-test, ui-tests, k8s-manifest-validate, kind-calico-deploy), GitHub Issues #4-#8 are linked to PRs, and "
+        "docs/CONTRIBUTIONS.md records team hours (~48h / ~14h), Adnan's 35/70 human reviews, and signatures (MAZE / ADNAN). "
+        "Overall, the core M1-M14 platform, deterministic M11 engine, 1,735-card hybrid RAG, Colab T4 QLoRA + Gemini Free "
+        "Tier 3-way evaluation, AgenticOps observability, real Jenkins Stage View pipelines, metrics-server measurements, "
+        "and Calico-isolated Kubernetes deployment are built, integrated, and verified."
     )
 
     # Page break before Screenshot Appendix (excluded from 10-page limit per spec)
     story.append(PageBreak())
     add_p("Screenshot Appendix (Excluded from 10-Page Limit per Section 6.2)", "Title")
     add_p(
-        "All 8 UI/Observability screenshots below were captured from the live Vite React UI + FastAPI Gateway running against "
-        "the 1,735-card knowledge base via Microsoft Edge (scripts/platform/capture_live_ui_evidence.py), followed by "
-        "3 real Jenkins v2.580.3 Stage View and build captures executing Jenkinsfile (run 47548067439).",
+        "The screenshots below cover (1) GitHub PR #3 merge-conflict resolution and green/failing GitHub Actions runs, "
+        "(2) all 8 live Vite React UI and AgenticOps Observability views captured against the 1,735-card knowledge base "
+        "(scripts/platform/capture_live_ui_evidence.py), and (3) 3 real Jenkins v2.580.3 Stage View and build captures "
+        "executing Jenkinsfile (run 47548067439).",
         "Body",
     )
 
     screenshots = [
-        ("docs/screenshots/ui_profile.png", "Figure A1: Student Profile configuration view persisted to backend M2 database."),
-        ("docs/screenshots/ui_discover_results.png", "Figure A2: Discover workflow ranked idea recommendations retrieved over M6 KB."),
-        ("docs/screenshots/ui_live_agents.png", "Figure A3: Real-time SSE agent activity stream showing active stage, tool calls, and spend."),
-        ("docs/screenshots/ui_verdict_card.png", "Figure A4: Complete Verdict Card (GO, score 80.7, STABLE, 4 gates, 6 dimensions with KB citations)."),
-        ("docs/screenshots/ui_challenge.png", "Figure A5: Challenge flow invoking M12 Critic claim re-verification against KB evidence."),
-        ("docs/screenshots/ui_whatif_v2.png", "Figure A6: Applied What-If improvement producing Version v2 (NO-GO 64.8 to GO 72.3)."),
-        ("docs/screenshots/ui_insufficient_evidence.png", "Figure A7: INSUFFICIENT_EVIDENCE verdict stating missing sources/platforms without guessing."),
-        ("docs/screenshots/ops_dashboard.png", "Figure A8: AgenticOps Observability dashboard showing /metrics and KB drift report alerts."),
-        ("docs/screenshots/jenkins_stage_view.png", "Figure A9: Jenkins v2.580.3 Stage View executing repository Jenkinsfile (Build #1 SUCCESS, Build #2 FAILURE at Nightly Eval vs Baseline)."),
-        ("docs/screenshots/jenkins_green.png", "Figure A10: Jenkins Build #1 SUCCESS status page (EVAL_MIN_AGREEMENT=0.70, duration 8 min 34 sec)."),
-        ("docs/screenshots/jenkins_failing.png", "Figure A11: Jenkins Build #2 FAILURE status page (EVAL_MIN_AGREEMENT=0.99 triggering post failure stop)."),
+        ("docs/screenshots/github_merge_conflict_pr.png", "Figure A1: Merged PR #3 (demo/conflict-resolution, Closes #6) resolving real merge conflict in DEPLOYMENT_NOTES.md."),
+        ("docs/screenshots/github_actions_green.png", "Figure A2: Green GitHub Actions pr-checks run 47579369542 (21/21 jobs: lint-type-test, ui-tests, kubeconform, 18 Trivy-clean images)."),
+        ("docs/screenshots/github_actions_failing.png", "Figure A3: Failing GitHub Actions pr-checks run 47519817274 catching unpatched CRITICAL Trivy CVEs prior to security fix."),
+        ("docs/screenshots/ui_profile.png", "Figure A4: Student Profile configuration view persisted to backend M2 database."),
+        ("docs/screenshots/ui_discover_results.png", "Figure A5: Discover workflow ranked idea recommendations retrieved over M6 KB."),
+        ("docs/screenshots/ui_live_agents.png", "Figure A6: Real-time SSE agent activity stream showing active stage, tool calls, and spend."),
+        ("docs/screenshots/ui_verdict_card.png", "Figure A7: Complete Verdict Card (GO, score 80.7, STABLE, 4 gates, 6 dimensions with KB citations)."),
+        ("docs/screenshots/ui_challenge.png", "Figure A8: Challenge flow invoking M12 Critic claim re-verification against KB evidence."),
+        ("docs/screenshots/ui_whatif_v2.png", "Figure A9: Applied What-If improvement producing Version v2 (NO-GO 64.8 to GO 72.3)."),
+        ("docs/screenshots/ui_insufficient_evidence.png", "Figure A10: INSUFFICIENT_EVIDENCE verdict stating missing sources/platforms without guessing."),
+        ("docs/screenshots/ops_dashboard.png", "Figure A11: AgenticOps Observability dashboard showing /metrics and KB drift report alerts."),
+        ("docs/screenshots/jenkins_stage_view.png", "Figure A12: Jenkins v2.580.3 Stage View executing repository Jenkinsfile (Build #1 SUCCESS, Build #2 FAILURE at Nightly Eval vs Baseline)."),
+        ("docs/screenshots/jenkins_green.png", "Figure A13: Jenkins Build #1 SUCCESS status page (EVAL_MIN_AGREEMENT=0.70, duration 8 min 34 sec)."),
+        ("docs/screenshots/jenkins_failing.png", "Figure A14: Jenkins Build #2 FAILURE status page (EVAL_MIN_AGREEMENT=0.99 triggering post failure stop)."),
     ]
     for idx, (rel_path, caption) in enumerate(screenshots, start=1):
         img_path = REPO_ROOT / rel_path
