@@ -2,7 +2,9 @@
   "phase": "Phase 6-7 (M14 Infrastructure, DevOps, and Verification)",
   "pr_number": 2,
   "pr_url": "https://github.com/mazhar3077/idea-generator-agenticops/pull/2",
-  "branch": "feat/phase6-infra-devops",
+  "pr1_merged_commit": "ad48a66cd1d04c4572c9552fab7b075d4f729747",
+  "pr2_merged_commit": "498103eb9653fc82a04432dad74d7dd1803fc90a",
+  "branch": "main (merged from feat/phase2-3-rag-agents-ops via PR #1 and feat/phase6-infra-devops via PR #2)",
   "failing_ci_evidence": {
     "pr1_run_id": "47507418608",
     "pr1_reason": "aquasecurity/trivy-action@0.28.0 invalid action tag (fixed to v0.35.0)",
@@ -11,16 +13,17 @@
     "pr2_reason": "Real Trivy CRITICAL CVE gate failure before patching: PyJWT 2.10.1 (CVE-2026-102268 -> 2.14.0), Debian perl-base/libgnutls30, and Alpine brotli-libs/libcrypto3/libssl3."
   },
   "passing_ci_evidence": {
-    "pr_checks_run_ids": ["47527935129", "47531202399", "47548067481"],
-    "latest_pr_checks_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47548067481",
+    "pr_checks_run_ids": ["47527935129", "47531202399", "47548067481", "47579369542"],
+    "latest_pr_checks_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47579369542",
     "jobs_passed": 21,
     "jobs_total": 21,
+    "pr2_total_checks_passed": "23/23 (pr-checks + k8s-verify + jenkins-verify on 0fb841b)",
     "docker_images_built_and_scanned": 18,
     "trivy_critical_cves": 0
   },
   "passing_jenkins_evidence": {
-    "jenkins_verify_run_ids": ["47531202462", "47548067439"],
-    "latest_jenkins_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47548067439",
+    "jenkins_verify_run_ids": ["47531202462", "47548067439", "47579369541"],
+    "latest_jenkins_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47579369541",
     "controller": "Jenkins v2.580.3 war + OpenJDK 21 (real CpsScmFlowDefinition executing repository Jenkinsfile)",
     "logs_directory": "eval/results/jenkins_verification/",
     "screenshots": [
@@ -42,8 +45,8 @@
     "evidence_file": "eval/results/merge_conflict_evidence.txt"
   },
   "passing_k8s_evidence": {
-    "k8s_verify_run_ids": ["47527935229", "47531202474", "47548067500"],
-    "latest_k8s_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47548067500",
+    "k8s_verify_run_ids": ["47527935229", "47531202474", "47548067500", "47579369568"],
+    "latest_k8s_verify_url": "https://github.com/mazhar3077/idea-generator-agenticops/actions/runs/47579369568",
     "cluster_type": "kind v0.27.0 with Calico v3.28.2 CNI + official metrics-server (--kubelet-insecure-tls)",
     "namespace": "idea-validator",
     "logs_directory": "eval/results/k8s_verification/",
@@ -71,7 +74,8 @@
   },
   "honest_blockers": {
     "branch_protection": "GitHub branch protection API returns HTTP 403 on Free private repository.",
-    "partner_review": "PR #1 and PR #2 await genuine Adnan3974 review and docs/CONTRIBUTIONS.md signatures.",
-    "human_finetune_and_gpu": "60+ rows in data/finetune/human_review_sheet.csv await genuine human verification (human_checked_count=0), and QLoRA GPU training awaits Colab T4 execution."
+    "partner_review": "PR #1 and PR #2 were merged cleanly into main by mazhar3077 without separate Adnan3974 GitHub PR approval; docs/CONTRIBUTIONS.md signatures remain blank for genuine team signing.",
+    "human_finetune_rows": "human_checked_count=0 kept honest per project integrity policy (60+ rows require genuine human review via review_web.py / human_review_sheet.csv).",
+    "hosted_model_eval": "gpt-4o-mini comparison row in eval/results/finetune_comparison.json is BLOCKED_NO_API_KEY (OPENAI_API_KEY unset; Colab T4 evaluated Base and Fine-Tuned models)."
   }
 }

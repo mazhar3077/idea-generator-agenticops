@@ -49,3 +49,6 @@ data/qdrant/
 Thumbs.db
 .vscode/
 .idea/
+
+# Submission archive (keep manifest & checksums tracked, exclude binary zip from git)
+submission/*.zip
