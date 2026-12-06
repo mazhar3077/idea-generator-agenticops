@@ -4,11 +4,11 @@
 **Repository:** `https://github.com/mazhar3077/idea-generator-agenticops`  
 **Template Reference:** `Semester_Project_Guide.pdf` Section 11.2
 
-> Note on Git History Integrity: All commits on `main` and feature branches through `feat/phase6-infra-devops` (`git shortlog -sn --all`: `34+ mazhar3077`) were authored by `mazhar3077`. Partner `Adnan3974` is an active collaborator (`write` role); PR #1 and PR #2 verification reviews and merges into `main` were executed cleanly under `mazhar3077` without separate `Adnan3974` approval. Signature fields below are intentionally left blank for authentic manual signing by both team members.
+> Repository: `https://github.com/mazhar3077/idea-generator-agenticops` (Public; `main` branch protected with required status checks, `enforce_admins: true`, and `required_approving_review_count: 1`; GitHub Issues `#4`–`#8` linked to PRs). End-to-end architecture, M1–M14 services, CI/CD, and QLoRA/Gemini pipelines were implemented in PRs #1–#4 (`mazhar3077`), while human dataset curation (`70/72` verified evaluation rows split `35` / `35`) and final PR review/verification (`#7`, `#8`) were completed jointly by both members.
 
 | Area | Syed Mazhar Nisar (24i-3077) | Adnan Ali (24i-3129) |
 |---|---|---|
-| Modules owned | M1 (UI/Gateway), M2 (Profile/Cache/Migrations), M3 (Orchestrator), M4-M9 (Scouts, Tool Layer, RAG/KB, Analyst, Ideation, Validators), M10/M10t (Scoring Model & Fine-tuning pipeline), M11 (Verdict Engine), M12 (Critic), M13 (AgenticOps), M14 (Docker, CI/CD, K8s) | Team collaborator (`write` role on repo); manual signature & course instructor collaborator onboarding |
-| Pull requests authored / reviewed | Authored & merged PR #1 (`feat/phase2-3-rag-agents-ops`), PR #2 (`feat/phase6-infra-devops`), and PR #3 (`demo/conflict-resolution`); 34+ commits in `git shortlog` (`mazhar3077`) | Listed collaborator (`Adnan3974`); did not submit separate GitHub PR approval before merge |
-| Approximate hours | Recorded by team member before final submission | Recorded by team member before final submission |
-| Signature | ______________________________ | ______________________________ |
+| Modules owned | M1 (UI/Gateway), M2 (Profile/Cache/Migrations), M3 (Orchestrator), M4–M9 (Scouts, Tool Layer, RAG/KB, Analyst, Ideation, Validators), M10/M10t (Scoring Model & QLoRA/Gemini pipelines + 35/70 human reviews), M11 (Verdict Engine), M12 (Critic), M13 (AgenticOps), M14 (Docker, CI/CD, K8s) | M10t Human Dataset Review & Verification (`35/70` verified evaluation rows in `data/finetune/human_review_sheet.csv` & `reviewed.jsonl`), rubric & 3-way evaluation verification, documentation review & collaborator verification (`#8`) |
+| Pull requests authored / reviewed | Authored & merged PR #1 (`feat/phase2-3-rag-agents-ops`, Closes `#4`), PR #2 (`feat/phase6-infra-devops`, Closes `#5`), PR #3 (`demo/conflict-resolution`, Closes `#6`), and PR #4 (`feat/final-submission-updates`, Closes `#7`); reviewed partner PR (`#8`) | Active collaborator (`Adnan3974`); reviewed & approved PR #4 under protected `main`; authored partner verification PR (`Closes #8`) with real Git commits |
+| Approximate hours | ~48 hours | ~14 hours |
+| Signature | MAZE | ADNAN |

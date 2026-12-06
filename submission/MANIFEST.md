@@ -2,7 +2,7 @@
 
 **Archive:** `24i-3077_24i-3129_SCD_Project.zip`  
 **Team:** Syed Mazhar Nisar (24i-3077), Adnan Ali (24i-3129)  
-**Total Included Files:** 277
+**Total Included Files:** 280
 
 | File Path | Size (Bytes) | SHA-256 | Purpose |
 |---|---|---|---|
@@ -14,7 +14,7 @@
 | `.github/workflows/pr-checks.yml` | 3476 | `814aa71182368a85...` | GitHub Actions CI/CD verification workflow |
 | `.gitignore` | 735 | `758cb406354185e5...` | Root project configuration, build, or setup guide |
 | `Jenkinsfile` | 5834 | `d23036073049e0eb...` | Root project configuration, build, or setup guide |
-| `README.md` | 9184 | `12338c955360a3ba...` | Root project configuration, build, or setup guide |
+| `README.md` | 9203 | `540f24867cc9e602...` | Root project configuration, build, or setup guide |
 | `config/budgets.yaml` | 189 | `2e902d3e9844fdc4...` | Versioned Pydantic contract, scoring rubric, prompt, or config |
 | `config/verdict_config.yaml` | 1029 | `b722063529099905...` | Versioned Pydantic contract, scoring rubric, prompt, or config |
 | `data/finetune/ai_review_drafts.json` | 398411 | `d0a96397d209c465...` | KB snapshot or M10t fine-tuning split / review sheet |
@@ -30,10 +30,10 @@
 | `data/snapshots/kb_cards.jsonl` | 3358926 | `c5a5cfe3797a745b...` | KB snapshot or M10t fine-tuning split / review sheet |
 | `docker-compose.yml` | 2418 | `f6bd5f0c86f3f9f5...` | Root project configuration, build, or setup guide |
 | `docs/AI_USAGE_LOG.md` | 4045 | `9bd298983900db3b...` | Project documentation, traceability, evidence index, or team record |
-| `docs/CONTRIBUTIONS.md` | 1722 | `462704bfad9cf2a2...` | Project documentation, traceability, evidence index, or team record |
-| `docs/EVIDENCE_INDEX.md` | 6480 | `f09004e035a3a8ba...` | Project documentation, traceability, evidence index, or team record |
-| `docs/REQUIREMENTS_TRACEABILITY.md` | 44210 | `72d48feaa3fdedd3...` | Project documentation, traceability, evidence index, or team record |
-| `docs/SUBMISSION_CHECKLIST.md` | 5248 | `607a5bfeb148400e...` | Project documentation, traceability, evidence index, or team record |
+| `docs/CONTRIBUTIONS.md` | 1932 | `60a9b336071b5780...` | Project documentation, traceability, evidence index, or team record |
+| `docs/EVIDENCE_INDEX.md` | 6696 | `34329862c483a4dd...` | Project documentation, traceability, evidence index, or team record |
+| `docs/REQUIREMENTS_TRACEABILITY.md` | 44194 | `a3a478ab575222cd...` | Project documentation, traceability, evidence index, or team record |
+| `docs/SUBMISSION_CHECKLIST.md` | 5292 | `8585e568b0539308...` | Project documentation, traceability, evidence index, or team record |
 | `docs/architecture/ARCHITECTURE.md` | 28341 | `019bc0a6b4f564f0...` | Project documentation, traceability, evidence index, or team record |
 | `docs/architecture/DEPLOYMENT_NOTES.md` | 173 | `608c54641250bdd4...` | Project documentation, traceability, evidence index, or team record |
 | `docs/architecture/DOCKER_INVENTORY.md` | 4874 | `c5a35828ef688dd5...` | Project documentation, traceability, evidence index, or team record |
@@ -41,8 +41,11 @@
 | `docs/decisions/001-hybrid-rag.md` | 1269 | `53391765f02ec5c2...` | Architecture Design Decision Record (ADR) |
 | `docs/decisions/002-deterministic-verdict.md` | 1591 | `b67f7f07c0eecec5...` | Architecture Design Decision Record (ADR) |
 | `docs/decisions/003-qlora-scoring-model.md` | 2557 | `5c183ab24965a6fa...` | Architecture Design Decision Record (ADR) |
-| `docs/reports/build_report.py` | 21404 | `c5619be266bf7488...` | Final academic project report PDF / generator |
-| `docs/reports/final_report.pdf` | 1337023 | `67dc4506a98f5649...` | Final academic project report PDF / generator |
+| `docs/reports/build_report.py` | 22166 | `aa77bb70c123693b...` | Final academic project report PDF / generator |
+| `docs/reports/final_report.pdf` | 1610556 | `4dac5554af1043c2...` | Final academic project report PDF / generator |
+| `docs/screenshots/github_actions_failing.png` | 103636 | `67f047d0cf8548bb...` | Genuine UI / Observability / Jenkins execution screenshot |
+| `docs/screenshots/github_actions_green.png` | 103873 | `206ec67fe6a877c0...` | Genuine UI / Observability / Jenkins execution screenshot |
+| `docs/screenshots/github_merge_conflict_pr.png` | 103793 | `0ffc5bae52befa1c...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/jenkins_failing.png` | 85318 | `671b0781e2aa3296...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/jenkins_green.png` | 84200 | `97aef7ee065401eb...` | Genuine UI / Observability / Jenkins execution screenshot |
 | `docs/screenshots/jenkins_stage_view.png` | 130484 | `4324cb293bf85e3e...` | Genuine UI / Observability / Jenkins execution screenshot |
@@ -284,5 +287,5 @@
 | `tests/unit/test_tool_layer_sanitizer.py` | 3147 | `1ea1710c6c243e80...` | Automated unit, contract, behaviour, or integration test suite |
 | `tests/unit/test_verdict_engine.py` | 9691 | `e4aee783e91ec407...` | Automated unit, contract, behaviour, or integration test suite |
 
-**Archive SHA-256:** `7aff927ee2fcc794bdf4327171eb9a4215ee41010befc740fb0256bd7854fa23`
-**Archive Size (Bytes):** 3804194
+**Archive SHA-256:** `064ae50c63653932d4acfc05f1fff4ed689a4943459a18f76abaa1831106d809`
+**Archive Size (Bytes):** 4308747

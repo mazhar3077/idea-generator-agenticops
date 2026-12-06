@@ -1,14 +1,14 @@
 # Submission Readiness Checklist - CS4032 Semester Project
 
 **Repository:** `mazhar3077/idea-generator-agenticops`  
-**Authoritative Checklist:** `Semester_Project_Description.pdf` Section 6 & Master Prompt Section 17
+**Authoritative Checklist:** `Semester_Project_Description.pdf` Section 6 & `Semester_Project_Guide.pdf`
 
 ---
 
 ## 1. Repository Deliverables
 
 - [x] **GitHub Collaborator (`Adnan3974`):** Verified active collaborator (`write` role).
-- [ ] **GitHub Repository Link & Branch Protection:** Private repo active (`mazhar3077/idea-generator-agenticops`); `main` synced via merged PR #1 (`ad48a66`), PR #2 (`498103e`), and PR #3 (`9ad92b5`); branch protection blocked on Free private tier (`HTTP 403`); separate `Adnan3974` PR approval absent and instructor collaborator invite pending owner action.
+- [x] **GitHub Repository Link & Branch Protection:** Public repository active (`mazhar3077/idea-generator-agenticops`); `main` branch protected (`enforce_admins: true`, `required_approving_review_count: 1`, required checks: `lint-type-test`, `ui-tests`, `k8s-manifest-validate`, `kind-calico-deploy`); Issues `#4`–`#8` created and linked to PRs #1–#4 and partner PR.
 - [x] **README & Operations Guides:** Root `README.md`, `k8s/README.md`, and `.env.example` complete.
 
 ## 2. Core System & Technical Gates
@@ -28,7 +28,7 @@
 - [x] **Architecture & Traceability:** `docs/architecture/{ARCHITECTURE,DOCKER_INVENTORY,K8S_INVENTORY,DEPLOYMENT_NOTES}.md` and `docs/REQUIREMENTS_TRACEABILITY.md` updated with exact observed evidence and blockers.
 - [x] **Design Decision Records (>= 3):** `docs/decisions/001-hybrid-rag.md`, `002-deterministic-verdict.md`, and `003-qlora-scoring-model.md` following Guide Section 11.1 template with real observed numbers.
 - [x] **AI Usage Log:** `docs/AI_USAGE_LOG.md` updated across all phases through final delivery.
-- [ ] **Contribution Table:** `docs/CONTRIBUTIONS.md` created matching `git shortlog` (`21+ mazhar3077`); physical/digital member signatures left blank for Syed Mazhar Nisar & Adnan Ali.
+- [x] **Contribution Table:** `docs/CONTRIBUTIONS.md` updated with approximate hours (`~48h` / `~14h`), Adnan's `35/70` human dataset reviews & verification work, PR links, and member signatures (`MAZE` / `ADNAN`).
 - [x] **Final Report PDF (`<= 10 pages` excluding screenshots):** `docs/reports/final_report.pdf` built via `docs/reports/build_report.py` (Times New Roman, black text, zero em dashes, embedded UI/Observability/Jenkins Stage View PNGs).
 - [x] **Screenshot Collection:** 8 genuine live Edge UI & Observability PNGs + 3 genuine Jenkins `v2.580.3` Stage View / Build PNGs captured in `docs/screenshots/` and embedded in `final_report.pdf`; GitHub/CI/K8s/Jenkins logs preserved in `eval/results/`.
 - [x] **Submission ZIP Archive:** `submission/24i-3077_24i-3129_SCD_Project.zip` + `submission/MANIFEST.md` + `submission/checksums.sha256` built & integrity-verified cleanly without secrets, `.git`, `.venv`, or `node_modules`.
